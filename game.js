@@ -1,0 +1,1302 @@
+/* ==========================================================================
+   CIVIC HERO: MANNER TOWN ADVENTURES - GAME ENGINE (INTERACTIVE PLAY EDITION)
+   ========================================================================== */
+
+// --- 1. GAME STATE ---
+const state = {
+    playerName: "Super Kid",
+    avatar: "sparky",
+    score: 0,
+    completedLocations: {
+        park: false,
+        bus: false,
+        mart: false,
+        street: false
+    },
+    currentLocation: "",
+    currentScenarioIdx: 0,
+    soundEnabled: true,
+    audioCtx: null,
+    activeTimer: null
+};
+
+// Avatar configurations
+const avatars = {
+    sparky: { name: "Sparky", image: "assets/images/avatar_sparky.png", desc: "Super Puppy" },
+    lily: { name: "Lily", image: "assets/images/avatar_lily.png", desc: "Helper Kitten" },
+    leo: { name: "Leo", image: "assets/images/avatar_leo.png", desc: "Kind Lion" }
+};
+
+// Location details
+const locations = {
+    park: { name: "Sunny Park", badge: "badge-park", badgeName: "Eco Warrior" },
+    bus: { name: "School Bus", badge: "badge-bus", badgeName: "Kindness Keeper" },
+    mart: { name: "Manner Mart", badge: "badge-mart", badgeName: "Respect Ranger" },
+    street: { name: "Neighbor Street", badge: "badge-street", badgeName: "Community Hero" }
+};
+
+// --- 2. DYNAMIC INTERACTIVE SCENARIOS ---
+const scenarios = {
+    park: [
+        {
+            title: "Litter Clean Up!",
+            context: "Help clean the park: Drag the plastic bottle into the recycle bin!",
+            dialog: "Oh no, a plastic bottle on the grass! It can harm birds and makes our beautiful park look messy. Can you drag it into the blue recycle bin?",
+            setup: function(container) {
+                container.innerHTML = `
+                    <div class="sb-bin" id="sb-bin-recycle">
+                        <i class="fas fa-trash-restore"></i>
+                    </div>
+                    <div class="sb-bottle" id="sb-bottle-item">
+                        <i class="fas fa-prescription-bottle-alt"></i>
+                    </div>
+                `;
+                
+                const bottle = document.getElementById('sb-bottle-item');
+                makeElementDraggable(bottle, (cx, cy) => {
+                    if (isOverElement(cx, cy, 'sb-bin-recycle')) {
+                        // success!
+                        bottle.style.display = 'none';
+                        triggerSuccess("Super job! Recycling keeps plastic away from nature and lets people make new things out of it. You're a true green hero!");
+                        return true;
+                    }
+                    return false;
+                });
+            }
+        },
+        {
+            title: "Sharing the Swing",
+            context: "Wait in line: Drag your avatar card to the dotted target area behind the waiting child.",
+            dialog: "I really want to swing, but there is already a line! What is the kindest way to share? Let's wait our turn politely.",
+            setup: function(container) {
+                container.innerHTML = `
+                    <div class="sb-swing-frame">
+                        <div class="sb-swing-rope">
+                            <div class="sb-swing-seat"><i class="fas fa-child"></i></div>
+                        </div>
+                    </div>
+                    <div class="sb-queue-child">
+                        <i class="fas fa-smile"></i>
+                    </div>
+                    <div class="sb-queue-target" id="sb-queue-target">
+                        Wait Here!
+                    </div>
+                    <div class="sb-player-avatar-card" id="sb-player-card">
+                        <img src="${avatars[state.avatar].image}" alt="Player">
+                        <span>${state.playerName}</span>
+                    </div>
+                `;
+                
+                const playerCard = document.getElementById('sb-player-card');
+                makeElementDraggable(playerCard, (cx, cy) => {
+                    if (isOverElement(cx, cy, 'sb-queue-target')) {
+                        // success!
+                        playerCard.style.transform = 'scale(1.0)';
+                        triggerSuccess("Splendid! Waiting your turn makes everyone feel welcome. Taking turns is the mark of a super citizen!");
+                        return true;
+                    }
+                    return false;
+                });
+            }
+        }
+    ],
+    bus: [
+        {
+            title: "Offering a Seat",
+            context: "Free the seat and help Grandpa: 1. Click your character to stand up. 2. Drag Grandpa to the empty seat.",
+            dialog: "The bus is crowded and Grandpa is wobbly standing up with heavy bags. Let's stand up first to offer him our seat!",
+            setup: function(container) {
+                container.innerHTML = `
+                    <div class="sb-wobbly-elder" id="sb-elder">
+                        <i class="fas fa-blind"></i>
+                        <span>Grandpa</span>
+                    </div>
+                    <div class="sb-bus-seats-container">
+                        <div class="sb-bus-seat-unit" id="sb-seat-1">
+                            <span class="sb-seat-label">Seat 1</span>
+                        </div>
+                        <div class="sb-bus-seat-unit player-occupied" id="sb-seat-2">
+                            <div class="sb-sitting-avatar" id="sb-player-sitting" style="background-image: url('${avatars[state.avatar].image}'); background-size: cover;"></div>
+                            <span class="sb-seat-label">Seat 2</span>
+                        </div>
+                    </div>
+                `;
+                
+                const sittingPlayer = document.getElementById('sb-player-sitting');
+                const elder = document.getElementById('sb-elder');
+                const seat2 = document.getElementById('sb-seat-2');
+                let playerStoodUp = false;
+
+                sittingPlayer.addEventListener('click', () => {
+                    if (playerStoodUp) return;
+                    playSound('success');
+                    
+                    // Stand up player
+                    sittingPlayer.style.display = 'none';
+                    seat2.classList.remove('player-occupied');
+                    
+                    // Add stood up player to the side
+                    const stoodUpPlayer = document.createElement('div');
+                    stoodUpPlayer.className = 'sb-player-avatar-card';
+                    stoodUpPlayer.style.position = 'absolute';
+                    stoodUpPlayer.style.bottom = '15px';
+                    stoodUpPlayer.style.right = '20px';
+                    stoodUpPlayer.innerHTML = `
+                        <img src="${avatars[state.avatar].image}">
+                        <span>Standing</span>
+                    `;
+                    container.appendChild(stoodUpPlayer);
+                    
+                    playerStoodUp = true;
+                    elder.classList.add('draggable-now');
+                    updateInstructions("Now drag Grandpa into the empty seat!");
+                });
+
+                // Init elder drag immediately, but guard it!
+                makeElementDraggable(elder, (cx, cy) => {
+                    if (isOverElement(cx, cy, 'sb-seat-2')) {
+                        // seat elder
+                        elder.style.display = 'none';
+                        seat2.innerHTML = `<div class="sb-wobbly-elder" style="position:static; width:70px; height:70px; border-color:#00b894; animation:none;"><i class="fas fa-blind" style="font-size:1.6rem; color:#00b894;"></i></div><span class="sb-seat-label">Seat 2</span>`;
+                        triggerSuccess("Wonderful! Offering your seat to elders shows immense respect and empathy. You made Grandpa very happy!");
+                        return true;
+                    }
+                    return false;
+                }, () => {
+                    if (!playerStoodUp) {
+                        updateInstructions("Free the seat first! Tap your sitting hero!");
+                        return false;
+                    }
+                    return true;
+                });
+            }
+        },
+        {
+            title: "Voice decibel Control",
+            context: "Adjust volume slider left into the green 'Polite/Quiet' zone.",
+            dialog: "Inside the bus, speaking loudly can annoy other passengers who want a peaceful ride. Let's adjust our voice volume!",
+            setup: function(container) {
+                container.innerHTML = `
+                    <div class="sb-whisper-meter-wrap">
+                        <div class="sb-decibel-gauge">
+                            <div class="sb-gauge-needle" id="sb-needle"></div>
+                        </div>
+                        <div class="sb-passenger-reactions">
+                            <div class="sb-reaction-face" id="face-1">😠</div>
+                            <div class="sb-reaction-face" id="face-2">😠</div>
+                        </div>
+                        <div class="sb-slider-control-wrap">
+                            <label><i class="fas fa-volume-high"></i></label>
+                            <input type="range" min="5" max="95" value="85" class="sb-slider-range" id="sb-voice-slider">
+                            <label><i class="fas fa-volume-low"></i></label>
+                        </div>
+                    </div>
+                `;
+                
+                const slider = document.getElementById('sb-voice-slider');
+                const needle = document.getElementById('sb-needle');
+                const face1 = document.getElementById('face-1');
+                const face2 = document.getElementById('face-2');
+                let completed = false;
+
+                function updateVolume() {
+                    if (completed) return;
+                    const val = parseInt(slider.value);
+                    
+                    // Position needle (5% to 95%)
+                    needle.style.left = `${val}%`;
+
+                    // Update faces based on volume
+                    if (val > 45) {
+                        face1.textContent = '😠';
+                        face2.textContent = '😠';
+                        face1.classList.add('annoyed');
+                        face2.classList.add('annoyed');
+                    } else if (val > 25) {
+                        face1.textContent = '😐';
+                        face2.textContent = '😐';
+                        face1.classList.remove('annoyed');
+                        face2.classList.remove('annoyed');
+                    } else {
+                        face1.textContent = '😊';
+                        face2.textContent = '😊';
+                        face1.classList.remove('annoyed');
+                        face2.classList.remove('annoyed');
+                        
+                        // Won!
+                        completed = true;
+                        setTimeout(() => {
+                            triggerSuccess("Exactly! Using a quiet 'indoor voice' in public transit respects the personal space and peace of other passengers. Good job!");
+                        }, 1200);
+                    }
+                }
+
+                slider.addEventListener('input', () => {
+                    playSound('click');
+                    updateVolume();
+                });
+                
+                // Init positioning
+                updateVolume();
+            }
+        }
+    ],
+    mart: [
+        {
+            title: "Return the Item",
+            context: "Drag the misplaced Juice Box from the Toy shelf back to the Drink Fridge!",
+            dialog: "Oh! Someone left this cold juice bottle on the warm toy shelf. It will spoil here. Let's return it to the fridge!",
+            setup: function(container) {
+                container.innerHTML = `
+                    <div class="sb-mart-shelves-wrap">
+                        <div class="sb-shop-shelf" id="sb-toy-shelf">
+                            <span class="sb-shelf-label">Toys</span>
+                            <div class="sb-shelf-items">🧸</div>
+                            <div class="sb-juice-box" id="sb-juice-box-item">🍊</div>
+                        </div>
+                        <div class="sb-juice-fridge" id="sb-drink-fridge">
+                            <div class="sb-fridge-glow"></div>
+                            <span class="sb-fridge-label">Cold Fridge</span>
+                            <i class="fas fa-snowflake" style="font-size:2rem;color:#74b9ff"></i>
+                        </div>
+                    </div>
+                `;
+                
+                const juice = document.getElementById('sb-juice-box-item');
+                makeElementDraggable(juice, (cx, cy) => {
+                    if (isOverElement(cx, cy, 'sb-drink-fridge')) {
+                        juice.style.display = 'none';
+                        triggerSuccess("Splendid! Returning items to their proper homes is responsible and helps the store workers keep food fresh!");
+                        return true;
+                    }
+                    return false;
+                });
+            }
+        },
+        {
+            title: "Greeting the Cashier",
+            context: "Click the polite green bubble to greet the hard-working cashier!",
+            dialog: "Groceries are scanned! The cashier looks a bit tired after a long day. How should we reply to them?",
+            setup: function(container) {
+                container.innerHTML = `
+                    <div class="sb-greetings-wrap">
+                        <div class="sb-cashier-stand">
+                            <div class="sb-cashier-face">🧑‍💼</div>
+                            <div class="sb-cashier-bubble">
+                                That will be $5, please! Have a great day!
+                            </div>
+                        </div>
+                        <div class="sb-floating-word-bubbles">
+                            <button class="sb-word-bubble" id="b-rude">Hurry up!</button>
+                            <button class="sb-word-bubble correct-bubble" id="b-polite">Thank you, you too!</button>
+                            <button class="sb-word-bubble" id="b-silent">...</button>
+                        </div>
+                    </div>
+                `;
+                
+                const btnPolite = document.getElementById('b-polite');
+                const btnRude = document.getElementById('b-rude');
+                const btnSilent = document.getElementById('b-silent');
+
+                btnPolite.addEventListener('click', () => {
+                    btnPolite.style.transform = 'scale(1.1)';
+                    triggerSuccess("Wonderful! Greeting cashiers and helpers politely with 'Thank you' shows respect and makes their hard day much brighter!");
+                });
+
+                btnRude.addEventListener('click', () => {
+                    playSound('error');
+                    btnRude.style.animation = 'wobbly-legs 0.5s ease';
+                    setTimeout(() => btnRude.style.animation = '', 500);
+                });
+
+                btnSilent.addEventListener('click', () => {
+                    playSound('error');
+                    btnSilent.style.animation = 'wobbly-legs 0.5s ease';
+                    setTimeout(() => btnSilent.style.animation = '', 500);
+                });
+            }
+        }
+    ],
+    street: [
+        {
+            title: "Holding the Door",
+            context: "Drag the door slider to 100% and HOLD IT until Mrs. Gable walks inside!",
+            dialog: "Our neighbor Mrs. Gable has her hands full with heavy bags! Let's pull the door handle open and hold it for her!",
+            setup: function(container) {
+                container.innerHTML = `
+                    <div class="sb-street-door-wrap">
+                        <div class="sb-walking-lady" id="sb-neighbor">
+                            <i class="fas fa-blind"></i>
+                            <span>Mrs. Gable</span>
+                        </div>
+                        <div class="sb-apartment-wall">
+                            <div class="sb-door-frame" id="sb-door-frame">
+                                <div class="sb-sliding-door">
+                                    <div class="sb-door-knob"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sb-door-slider-control">
+                            <span>Open Door:</span>
+                            <input type="range" min="0" max="100" value="0" class="sb-slider-range" id="sb-door-slider">
+                        </div>
+                    </div>
+                `;
+                
+                const slider = document.getElementById('sb-door-slider');
+                const doorFrame = document.getElementById('sb-door-frame');
+                const neighbor = document.getElementById('sb-neighbor');
+                let neighborPosition = -100;
+                let completed = false;
+
+                function tick() {
+                    if (completed) return;
+                    const val = parseInt(slider.value);
+
+                    if (val >= 90) {
+                        // Door is open!
+                        doorFrame.classList.add('open');
+                        neighborPosition += 3.5;
+                        neighbor.style.left = `${neighborPosition}px`;
+                        
+                        if (neighborPosition > 140) {
+                            // Completed!
+                            completed = true;
+                            clearInterval(state.activeTimer);
+                            state.activeTimer = null;
+                            triggerSuccess("Superb! Holding doors for others, especially neighbors with heavy loads, is a cornerstone of community kindness.");
+                        }
+                    } else {
+                        // Door is closed!
+                        doorFrame.classList.remove('open');
+                        // wobble neighbor if hit closed door
+                        if (neighborPosition > 20 && neighborPosition < 80) {
+                            neighborPosition -= 1; // back up a bit
+                            neighbor.style.left = `${neighborPosition}px`;
+                            playSound('error');
+                        }
+                    }
+                }
+
+                // Run simulation interval
+                state.activeTimer = setInterval(tick, 50);
+
+                // Let go resets slider
+                slider.addEventListener('pointerup', () => {
+                    if (completed) return;
+                    slider.value = 0;
+                    doorFrame.classList.remove('open');
+                });
+                
+                slider.addEventListener('input', () => {
+                    playSound('click');
+                });
+            }
+        },
+        {
+            title: "Late Night Volume Tune",
+            context: "Turn the Boombox volume slider down to quiet (below 20) so neighbors can sleep!",
+            dialog: "It is 9:00 PM. Blasting loud music late at night makes the neighbor houses wobble! Let's slide the music volume down.",
+            setup: function(container) {
+                container.innerHTML = `
+                    <div class="sb-music-scene-wrap">
+                        <div class="sb-boombox-toy">
+                            <div class="sb-speakers-grill">
+                                <div class="sb-speaker-cone playing" id="spk-1"></div>
+                                <div class="sb-speaker-cone playing" id="spk-2"></div>
+                            </div>
+                            <div class="sb-knob-container">
+                                <input type="range" min="0" max="100" value="80" class="sb-slider-range" id="sb-music-slider">
+                                <span class="sb-knob-label">VOLUME</span>
+                            </div>
+                        </div>
+                        <div class="sb-house-node" id="sb-house">
+                            <div class="sb-house-window glowing" id="wnd-1"><i class="fas fa-moon"></i></div>
+                        </div>
+                    </div>
+                `;
+                
+                const slider = document.getElementById('sb-music-slider');
+                const spk1 = document.getElementById('spk-1');
+                const spk2 = document.getElementById('spk-2');
+                const houseWnd = document.getElementById('wnd-1');
+                let completed = false;
+
+                function updateMusic() {
+                    if (completed) return;
+                    const val = parseInt(slider.value);
+
+                    if (val > 25) {
+                        // Loud!
+                        spk1.classList.add('playing');
+                        spk2.classList.add('playing');
+                        houseWnd.classList.add('glowing');
+                    } else {
+                        // Quiet!
+                        spk1.classList.remove('playing');
+                        spk2.classList.remove('playing');
+                        houseWnd.classList.remove('glowing');
+                        
+                        completed = true;
+                        setTimeout(() => {
+                            triggerSuccess("Spot on! Keeping the volume low and indoors at night respects your neighbors' rights to rest and sleep peacefully.");
+                        }, 1200);
+                    }
+                }
+
+                slider.addEventListener('input', () => {
+                    playSound('click');
+                    updateMusic();
+                });
+                
+                updateMusic();
+            }
+        }
+    ]
+};
+
+// --- 3. UNIFIED DRAGGABLE SYSTEM ---
+function makeElementDraggable(el, onDropCheck, canDragPredicate) {
+    let active = false;
+    let currentX;
+    let currentY;
+    let initialX;
+    let initialY;
+    let xOffset = 0;
+    let yOffset = 0;
+
+    // Prevent browser native drag behaviors
+    el.addEventListener('dragstart', (e) => e.preventDefault());
+
+    el.addEventListener('pointerdown', dragStart);
+    document.addEventListener('pointerup', dragEnd);
+    document.addEventListener('pointermove', drag);
+
+    function dragStart(e) {
+        if (canDragPredicate && !canDragPredicate()) {
+            // Can't drag! Play error sound, wiggle element
+            playSound('error');
+            el.style.animation = 'none';
+            setTimeout(() => {
+                el.style.animation = 'wobbly-legs 0.5s ease 2';
+            }, 10);
+            return;
+        }
+        el.setPointerCapture(e.pointerId);
+        active = true;
+        el.classList.add('dragging');
+        initialX = e.clientX - xOffset;
+        initialY = e.clientY - yOffset;
+        playSound('click');
+    }
+
+    function dragEnd(e) {
+        if (!active) return;
+        el.releasePointerCapture(e.pointerId);
+        active = false;
+        el.classList.remove('dragging');
+        
+        // Calculate center of the element relative to screen
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        
+        const isSuccess = onDropCheck(cx, cy, el);
+        
+        if (isSuccess) {
+            // Trigger radial star burst and phone haptic vibration
+            spawnDropBurst(cx, cy);
+            if (navigator.vibrate) navigator.vibrate(50);
+        } else {
+            // Snap back
+            xOffset = 0;
+            yOffset = 0;
+            el.style.transform = `translate(0px, 0px)`;
+            playSound('error');
+            if (navigator.vibrate) navigator.vibrate(100);
+        }
+    }
+
+    function drag(e) {
+        if (!active) return;
+        e.preventDefault();
+        currentX = e.clientX - initialX;
+        currentY = e.clientY - initialY;
+        xOffset = currentX;
+        yOffset = currentY;
+        el.style.transform = `translate(${currentX}px, ${currentY}px) scale(1.08) rotate(3deg)`;
+    }
+}
+
+function isOverElement(cx, cy, targetId) {
+    const target = document.getElementById(targetId);
+    if (!target) return false;
+    const r = target.getBoundingClientRect();
+    return (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom);
+}
+
+
+// --- 4. WEB AUDIO SYNTHESIZER ---
+function initAudio() {
+    if (!state.audioCtx) {
+        state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+}
+
+function playSound(type) {
+    if (!state.soundEnabled) return;
+    initAudio();
+    if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+    }
+
+    const osc = state.audioCtx.createOscillator();
+    const gain = state.audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(state.audioCtx.destination);
+
+    const now = state.audioCtx.currentTime;
+
+    if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(400, now);
+        osc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+        osc.start(now);
+        osc.stop(now + 0.1);
+    } 
+    else if (type === 'pop') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(250, now);
+        osc.frequency.exponentialRampToValueAtTime(600, now + 0.08);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+    }
+    else if (type === 'success') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+        osc.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.2, now + 0.3);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+        osc.start(now);
+        osc.stop(now + 0.5);
+    } 
+    else if (type === 'error') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now); // A3
+        osc.frequency.linearRampToValueAtTime(110, now + 0.3); // A2
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+    }
+    else if (type === 'victory') {
+        const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, index) => {
+            const noteOsc = state.audioCtx.createOscillator();
+            const noteGain = state.audioCtx.createGain();
+            noteOsc.connect(noteGain);
+            noteGain.connect(state.audioCtx.destination);
+            
+            noteOsc.type = 'triangle';
+            noteOsc.frequency.setValueAtTime(freq, now + (index * 0.1));
+            
+            noteGain.gain.setValueAtTime(0, now);
+            noteGain.gain.linearRampToValueAtTime(0.2, now + (index * 0.1) + 0.02);
+            noteGain.gain.exponentialRampToValueAtTime(0.01, now + (index * 0.1) + 0.25);
+            
+            noteOsc.start(now + (index * 0.1));
+            noteOsc.stop(now + (index * 0.1) + 0.3);
+        });
+    }
+}
+
+// --- 5. CONFETTI PARTICLE SYSTEM ---
+const canvas = document.getElementById('confetti-canvas');
+const ctx = canvas.getContext('2d');
+let confettiParticles = [];
+let animationFrameId = null;
+
+function resizeConfettiCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeConfettiCanvas);
+resizeConfettiCanvas();
+
+class Confetti {
+    constructor(x, y) {
+        this.x = x !== undefined ? x : Math.random() * canvas.width;
+        this.y = y !== undefined ? y : Math.random() * -canvas.height - 20;
+        this.size = Math.random() * 8 + 6;
+        
+        if (x !== undefined && y !== undefined) {
+            // Burst behavior
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = Math.random() * 8 + 4;
+            this.speedX = Math.cos(angle) * velocity;
+            this.speedY = Math.sin(angle) * velocity;
+            this.isBurst = true;
+            this.life = 1.0;
+            this.decay = Math.random() * 0.03 + 0.02;
+        } else {
+            // Falling behavior
+            this.speedX = Math.random() * 4 - 2;
+            this.speedY = Math.random() * 4 + 4;
+            this.isBurst = false;
+        }
+        this.color = `hsl(${Math.random() * 360}, 90%, 60%)`;
+        this.rotation = Math.random() * 360;
+        this.rotationSpeed = Math.random() * 10 - 5;
+    }
+    update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.rotation += this.rotationSpeed;
+        
+        if (this.isBurst) {
+            this.speedX *= 0.95;
+            this.speedY *= 0.95;
+            this.speedY += 0.1; // gravity
+            this.life -= this.decay;
+        } else {
+            if (this.y > canvas.height) {
+                this.y = -20;
+                this.x = Math.random() * canvas.width;
+            }
+        }
+    }
+    draw() {
+        if (this.isBurst && this.life <= 0) return;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate((this.rotation * Math.PI) / 180);
+        
+        if (this.isBurst) {
+            ctx.globalAlpha = this.life;
+        }
+        
+        ctx.fillStyle = this.color;
+        // Draw star shape for drops or rectangles
+        if (this.isBurst) {
+            drawStar(0, 0, 5, this.size, this.size / 2);
+        } else {
+            ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+        }
+        ctx.restore();
+        ctx.globalAlpha = 1.0;
+    }
+}
+
+function drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+    let rot = Math.PI / 2 * 3;
+    let x = cx;
+    let y = cy;
+    let step = Math.PI / spikes;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - outerRadius);
+    for (let i = 0; i < spikes; i++) {
+        x = cx + Math.cos(rot) * outerRadius;
+        y = cy + Math.sin(rot) * outerRadius;
+        ctx.lineTo(x, y);
+        rot += step;
+
+        x = cx + Math.cos(rot) * innerRadius;
+        y = cy + Math.sin(rot) * innerRadius;
+        ctx.lineTo(x, y);
+        rot += step;
+    }
+    ctx.lineTo(cx, cy - outerRadius);
+    ctx.closePath();
+    ctx.fill();
+}
+
+function startConfetti() {
+    confettiParticles = [];
+    for (let i = 0; i < 100; i++) {
+        confettiParticles.push(new Confetti());
+    }
+    triggerCanvasAnimation();
+}
+
+function spawnDropBurst(x, y) {
+    // Check if animation is already running, if not start it
+    let wasEmpty = confettiParticles.length === 0;
+    
+    // Spawn 25 burst stars
+    for (let i = 0; i < 25; i++) {
+        confettiParticles.push(new Confetti(x, y));
+    }
+    
+    if (wasEmpty) {
+        triggerCanvasAnimation();
+    }
+}
+
+function triggerCanvasAnimation() {
+    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    animateConfetti();
+    // Stop and clear after 4 seconds
+    setTimeout(() => {
+        cancelAnimationFrame(animationFrameId);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles = [];
+        animationFrameId = null;
+    }, 4000);
+}
+
+function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confettiParticles.forEach(p => {
+        p.update();
+        p.draw();
+    });
+    animationFrameId = requestAnimationFrame(animateConfetti);
+}
+
+// --- 6. 3D PARALLAX MOUSE TRACKING ---
+document.addEventListener('mousemove', (e) => {
+    const cards = document.querySelectorAll('.card-3d');
+    if (cards.length === 0) return;
+
+    const x = e.clientX;
+    const y = e.clientY;
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    const dx = (x - cx) / cx;
+    const dy = (y - cy) / cy;
+
+    cards.forEach(card => {
+        const rx = -dy * 8;
+        const ry = dx * 8;
+        
+        const parentScreen = card.closest('.game-screen');
+        if (parentScreen && parentScreen.classList.contains('active')) {
+            card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+        }
+    });
+});
+
+document.addEventListener('mouseleave', () => {
+    const cards = document.querySelectorAll('.card-3d');
+    cards.forEach(card => {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg) translateY(0px)';
+    });
+});
+
+
+// --- 7. DOM SCREEN ROUTING ---
+function navigateTo(screenId) {
+    playSound('pop');
+    
+    // Stop any active speech synthesis read-aloud
+    if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+        const speakBtn = document.getElementById('btn-speak-dialog');
+        if (speakBtn) speakBtn.classList.remove('speaking');
+    }
+    
+    document.querySelectorAll('.game-screen').forEach(screen => {
+        screen.classList.remove('active');
+    });
+
+    const target = document.getElementById(screenId);
+    target.classList.add('active');
+
+    if (screenId === 'screen-map') {
+        renderMapNodes();
+    } else if (screenId === 'screen-trophy') {
+        renderTrophyRoom();
+    }
+}
+
+
+// --- 8. WELCOME SCREEN ACTIONS ---
+const inputPlayerName = document.getElementById('player-name');
+const btnStartGame = document.getElementById('btn-start-game');
+const avatarOptions = document.querySelectorAll('.avatar-option');
+
+inputPlayerName.addEventListener('input', () => {
+    validateWelcomeForm();
+});
+
+avatarOptions.forEach(opt => {
+    opt.addEventListener('click', () => {
+        avatarOptions.forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        state.avatar = opt.dataset.avatar;
+        playSound('click');
+        validateWelcomeForm();
+    });
+
+    opt.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            opt.click();
+        }
+    });
+});
+
+function validateWelcomeForm() {
+    const nameVal = inputPlayerName.value.trim();
+    const hasAvatar = Array.from(avatarOptions).some(o => o.classList.contains('selected'));
+
+    if (nameVal.length > 0 && hasAvatar) {
+        btnStartGame.classList.remove('disabled');
+    } else {
+        btnStartGame.classList.add('disabled');
+    }
+}
+
+btnStartGame.addEventListener('click', () => {
+    if (btnStartGame.classList.contains('disabled')) return;
+    state.playerName = inputPlayerName.value.trim();
+    
+    document.getElementById('hud-name').textContent = state.playerName;
+    document.getElementById('hud-avatar').src = avatars[state.avatar].image;
+    document.getElementById('cert-name').textContent = state.playerName;
+    document.getElementById('cert-avatar').src = avatars[state.avatar].image;
+
+    const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('cert-date').textContent = new Date().toLocaleDateString('en-US', dateOptions);
+
+    navigateTo('screen-map');
+    playSound('victory');
+});
+
+
+// --- 9. MAP SCREEN SYSTEM ---
+function renderMapNodes() {
+    document.querySelectorAll('.map-node').forEach(node => {
+        const locationId = node.dataset.location;
+        const isCompleted = state.completedLocations[locationId];
+
+        if (isCompleted) {
+            node.classList.add('completed');
+        } else {
+            node.classList.remove('completed');
+        }
+    });
+
+    const allDone = Object.values(state.completedLocations).every(status => status === true);
+    const btnPrint = document.getElementById('btn-print-certificate');
+    if (allDone) {
+        btnPrint.classList.remove('disabled');
+    } else {
+        btnPrint.classList.add('disabled');
+    }
+
+    document.getElementById('hud-score').textContent = state.score;
+}
+
+document.querySelectorAll('.map-node').forEach(node => {
+    node.addEventListener('click', () => {
+        const loc = node.dataset.location;
+        state.currentLocation = loc;
+        state.currentScenarioIdx = 0;
+        
+        playSound('click');
+        startScenario();
+    });
+});
+
+document.getElementById('btn-goto-trophy').addEventListener('click', () => {
+    navigateTo('screen-trophy');
+});
+
+
+// --- 10. SCENARIO PLAY SYSTEM ---
+function startScenario() {
+    navigateTo('screen-scenario');
+    loadScenario();
+}
+
+function loadScenario() {
+    const locScenarios = scenarios[state.currentLocation];
+    const scenario = locScenarios[state.currentScenarioIdx];
+
+    // Clear any active timers
+    if (state.activeTimer) {
+        clearInterval(state.activeTimer);
+        state.activeTimer = null;
+    }
+
+    // Set Background Scene
+    const bgUrl = `assets/images/bg_${state.currentLocation}.png`;
+    document.getElementById('scenario-bg').style.backgroundImage = `url('${bgUrl}')`;
+
+    // Set HUD Progress
+    document.getElementById('scenario-index').textContent = `Task ${state.currentScenarioIdx + 1} of ${locScenarios.length}`;
+    const fillPercent = ((state.currentScenarioIdx) / locScenarios.length) * 100;
+    document.getElementById('scenario-progress-fill').style.width = `${fillPercent}%`;
+
+    // Host dialogue details
+    document.getElementById('scenario-host-img').src = avatars[state.avatar].image;
+    document.getElementById('scenario-title').textContent = scenario.title;
+    document.getElementById('scenario-dialog').textContent = scenario.dialog;
+
+    // Load Sandbox Play
+    const sandbox = document.getElementById('scenario-sandbox');
+    scenario.setup(sandbox);
+
+    // Initial Instructions
+    updateInstructions(scenario.context);
+}
+
+function updateInstructions(text) {
+    document.getElementById('sandbox-instructions').innerHTML = `<i class="fas fa-hand-pointer animated-star"></i> ${text}`;
+}
+
+function triggerSuccess(explanation) {
+    playSound('success');
+    startConfetti();
+
+    const modal = document.getElementById('feedback-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalExplanation = document.getElementById('modal-explanation');
+    const modalPoints = document.getElementById('modal-points-wrap');
+    const modalIconBg = document.getElementById('modal-icon-bg');
+    const modalIcon = document.getElementById('modal-icon');
+
+    modalIconBg.className = 'modal-icon-bg success';
+    modalIcon.className = 'fas fa-check';
+    modalTitle.textContent = "Great Job!";
+    modalExplanation.textContent = explanation;
+    
+    // Add Score
+    state.score += 10;
+    modalPoints.textContent = "+10 Civic Points";
+    modalPoints.style.display = "block";
+
+    modal.classList.add('active');
+
+    // Setup next button trigger
+    const nextBtn = document.getElementById('btn-modal-next');
+    const newNextBtn = nextBtn.cloneNode(true);
+    nextBtn.parentNode.replaceChild(newNextBtn, nextBtn);
+    
+    newNextBtn.addEventListener('click', () => {
+        modal.classList.remove('active');
+        playSound('click');
+
+        // Move to next step
+        state.currentScenarioIdx++;
+        const locScenarios = scenarios[state.currentLocation];
+        
+        if (state.currentScenarioIdx < locScenarios.length) {
+            loadScenario();
+        } else {
+            // Completed scenarios!
+            // If it is the Park, trigger the Sorter Mini-game as a bonus before completing
+            if (state.currentLocation === 'park' && !state.completedLocations.park) {
+                startRecyclingMiniGame();
+            } else {
+                completeActiveLocation();
+            }
+        }
+    });
+}
+
+function completeActiveLocation() {
+    state.completedLocations[state.currentLocation] = true;
+    navigateTo('screen-map');
+    playSound('victory');
+}
+
+document.getElementById('btn-back-to-map').addEventListener('click', () => {
+    navigateTo('screen-map');
+});
+
+
+// --- 11. BONUS DRAG & DROP GAME (RECYCLING SORTER) ---
+const trashItems = [
+    { name: "Plastic Bottle", type: "recycle", icon: "fa-prescription-bottle" },
+    { name: "Soda Can", type: "recycle", icon: "fa-prescription-bottle-alt" },
+    { name: "Banana Peel", type: "organic", icon: "fa-apple-whole" },
+    { name: "Apple Core", type: "organic", icon: "fa-carrot" },
+    { name: "Dirty Diaper", type: "landfill", icon: "fa-baby-carriage" },
+    { name: "Foil Wrapper", type: "landfill", icon: "fa-cookie" }
+];
+
+let itemsRemaining = [];
+let dragScore = 0;
+
+function startRecyclingMiniGame() {
+    navigateTo('screen-minigame');
+    dragScore = 0;
+    document.getElementById('minigame-score').textContent = dragScore;
+    itemsRemaining = [...trashItems].sort(() => Math.random() - 0.5);
+    
+    spawnTrashItems();
+    initDragAndDrop();
+}
+
+function spawnTrashItems() {
+    const area = document.getElementById('drag-items-area');
+    area.innerHTML = '';
+    
+    itemsRemaining.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'drag-item card-3d';
+        div.setAttribute('draggable', 'true');
+        div.setAttribute('data-type', item.type);
+        div.setAttribute('data-id', index);
+        div.innerHTML = `
+            <i class="fas ${item.icon}"></i>
+            <span>${item.name}</span>
+        `;
+        
+        area.appendChild(div);
+    });
+}
+
+function initDragAndDrop() {
+    const dragItems = document.querySelectorAll('.drag-item');
+    const bins = document.querySelectorAll('.bin');
+    let draggedElement = null;
+
+    dragItems.forEach(item => {
+        item.addEventListener('dragstart', (e) => {
+            draggedElement = item;
+            item.classList.add('dragging');
+            playSound('click');
+        });
+
+        item.addEventListener('dragend', () => {
+            item.classList.remove('dragging');
+            draggedElement = null;
+        });
+    });
+
+    bins.forEach(bin => {
+        bin.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            bin.classList.add('drag-over');
+        });
+
+        bin.addEventListener('dragleave', () => {
+            bin.classList.remove('drag-over');
+        });
+
+        bin.addEventListener('drop', (e) => {
+            e.preventDefault();
+            bin.classList.remove('drag-over');
+            
+            if (draggedElement) {
+                const itemType = draggedElement.getAttribute('data-type');
+                const targetBin = bin.getAttribute('data-bin');
+                
+                if (itemType === targetBin) {
+                    playSound('success');
+                    draggedElement.remove();
+                    dragScore++;
+                    state.score += 5;
+                    document.getElementById('minigame-score').textContent = dragScore;
+                    
+                    if (dragScore === trashItems.length) {
+                        setTimeout(() => {
+                            state.completedLocations.park = true;
+                            startConfetti();
+                            navigateTo('screen-map');
+                            playSound('victory');
+                        }, 800);
+                    }
+                } else {
+                    playSound('error');
+                    draggedElement.style.animation = 'none';
+                    setTimeout(() => {
+                        draggedElement.style.animation = 'floating-badge 0.5s ease 2';
+                    }, 10);
+                }
+            }
+        });
+    });
+
+    // Mobile pointer gestures
+    dragItems.forEach(item => {
+        item.addEventListener('pointerdown', (e) => {
+            item.setPointerCapture(e.pointerId);
+            draggedElement = item;
+            item.classList.add('dragging');
+            item.style.position = 'absolute';
+            
+            const rect = item.getBoundingClientRect();
+            item.setAttribute('data-offsetX', e.clientX - rect.left);
+            item.setAttribute('data-offsetY', e.clientY - rect.top);
+            playSound('click');
+        });
+
+        item.addEventListener('pointermove', (e) => {
+            if (draggedElement === item) {
+                const offsetX = parseFloat(item.getAttribute('data-offsetX'));
+                const offsetY = parseFloat(item.getAttribute('data-offsetY'));
+                const containerRect = document.getElementById('game-container').getBoundingClientRect();
+                const x = e.clientX - containerRect.left - offsetX;
+                const y = e.clientY - containerRect.top - offsetY;
+                
+                item.style.left = `${x}px`;
+                item.style.top = `${y}px`;
+                item.style.zIndex = 1000;
+            }
+        });
+
+        item.addEventListener('pointerup', (e) => {
+            if (draggedElement === item) {
+                item.releasePointerCapture(e.pointerId);
+                item.classList.remove('dragging');
+                item.style.position = '';
+                item.style.left = '';
+                item.style.top = '';
+                item.style.zIndex = '';
+                draggedElement = null;
+
+                const dropTarget = document.elementFromPoint(e.clientX, e.clientY);
+                const bin = dropTarget ? dropTarget.closest('.bin') : null;
+                
+                if (bin) {
+                    const itemType = item.getAttribute('data-type');
+                    const targetBin = bin.getAttribute('data-bin');
+                    
+                    if (itemType === targetBin) {
+                        playSound('success');
+                        item.remove();
+                        dragScore++;
+                        state.score += 5;
+                        document.getElementById('minigame-score').textContent = dragScore;
+                        
+                        if (dragScore === trashItems.length) {
+                            setTimeout(() => {
+                                state.completedLocations.park = true;
+                                startConfetti();
+                                navigateTo('screen-map');
+                                playSound('victory');
+                            }, 800);
+                        }
+                    } else {
+                        playSound('error');
+                    }
+                }
+            }
+        });
+    });
+}
+
+document.getElementById('btn-minigame-quit').addEventListener('click', () => {
+    navigateTo('screen-map');
+});
+
+
+// --- 12. TROPHY ROOM SYSTEM ---
+function renderTrophyRoom() {
+    // 1. Render Badges
+    Object.keys(locations).forEach(loc => {
+        const isDone = state.completedLocations[loc];
+        const badgeEl = document.getElementById(locations[loc].badge);
+        
+        if (isDone) {
+            badgeEl.classList.remove('locked');
+            badgeEl.querySelector('.badge-status-txt').textContent = "Earned!";
+            badgeEl.querySelector('.badge-status-txt').style.backgroundColor = "#d4edda";
+            badgeEl.querySelector('.badge-status-txt').style.color = "#155724";
+        } else {
+            badgeEl.classList.add('locked');
+            badgeEl.querySelector('.badge-status-txt').textContent = "Locked";
+            badgeEl.querySelector('.badge-status-txt').style.backgroundColor = "#e2e8f0";
+            badgeEl.querySelector('.badge-status-txt').style.color = "#64748b";
+        }
+    });
+
+    // 2. Render Skill Dashboard percentages
+    const kindnessPercent = (state.completedLocations.bus ? 50 : 0) + (state.completedLocations.mart ? 50 : 0);
+    const ecoPercent = state.completedLocations.park ? 100 : 0;
+    const communityPercent = state.completedLocations.street ? 100 : 0;
+
+    document.getElementById('meter-kindness').style.width = `${kindnessPercent}%`;
+    document.getElementById('txt-meter-kindness').textContent = `${kindnessPercent}%`;
+
+    document.getElementById('meter-eco').style.width = `${ecoPercent}%`;
+    document.getElementById('txt-meter-eco').textContent = `${ecoPercent}%`;
+
+    document.getElementById('meter-community').style.width = `${communityPercent}%`;
+    document.getElementById('txt-meter-community').textContent = `${communityPercent}%`;
+
+    // 3. Render print button
+    const allDone = Object.values(state.completedLocations).every(status => status === true);
+    const btnPrint = document.getElementById('btn-print-certificate');
+    
+    if (allDone) {
+        btnPrint.classList.remove('disabled');
+    } else {
+        btnPrint.classList.add('disabled');
+    }
+}
+
+document.getElementById('btn-trophy-back').addEventListener('click', () => {
+    navigateTo('screen-map');
+});
+
+document.getElementById('btn-print-certificate').addEventListener('click', () => {
+    const allDone = Object.values(state.completedLocations).every(status => status === true);
+    if (!allDone) return;
+    
+    playSound('victory');
+    window.print();
+});
+
+
+// --- 13. SOUND CONTROL TOGGLE ---
+const soundBtn = document.getElementById('btn-sound-toggle');
+soundBtn.addEventListener('click', () => {
+    state.soundEnabled = !state.soundEnabled;
+    const icon = soundBtn.querySelector('i');
+    
+    if (state.soundEnabled) {
+        icon.className = 'fas fa-volume-up';
+        soundBtn.title = "Mute Sound";
+        playSound('click');
+    } else {
+        icon.className = 'fas fa-volume-mute';
+        soundBtn.title = "Unmute Sound";
+    }
+});
+
+// --- 14. TEXT-TO-SPEECH READ ALOUD SYSTEM ---
+const speakBtn = document.getElementById('btn-speak-dialog');
+speakBtn.addEventListener('click', () => {
+    if (!window.speechSynthesis) return;
+
+    if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        speakBtn.classList.remove('speaking');
+        playSound('click');
+        return;
+    }
+
+    const dialogText = document.getElementById('scenario-dialog').textContent;
+    if (!dialogText) return;
+
+    const utterance = new SpeechSynthesisUtterance(dialogText);
+    utterance.pitch = 1.25; // higher kid-friendly pitch
+    utterance.rate = 0.85;  // slower for clarity
+
+    utterance.onstart = () => {
+        speakBtn.classList.add('speaking');
+    };
+
+    utterance.onend = () => {
+        speakBtn.classList.remove('speaking');
+    };
+
+    utterance.onerror = () => {
+        speakBtn.classList.remove('speaking');
+    };
+
+    window.speechSynthesis.speak(utterance);
+});

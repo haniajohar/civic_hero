@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Civic Hero: Manner Town Adventures - A highly interactive 3D animated game for kids to learn manners, civic sense, and kindness.">
+    <title>Civic Hero: Manner Town Adventures</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Sound Toggle -->
+    <button id="btn-sound-toggle" class="sound-toggle" title="Toggle Sound">
+        <i class="fas fa-volume-up"></i>
+    </button>
+
+    <!-- Main Game Container -->
+    <div id="game-container" class="perspective-container">
+
+        <!-- 1. WELCOME & AVATAR SCREEN -->
+        <section id="screen-welcome" class="game-screen active">
+            <div class="welcome-bg-overlay"></div>
+            <div class="welcome-content card-3d">
+                <h1 class="game-title 3d-text">CIVIC HERO</h1>
+                <h2 class="game-subtitle">Manner Town Adventures</h2>
+                <p class="game-intro">Learn manners, help others, and become a Super Citizen!</p>
+                
+                <div class="input-group">
+                    <label for="player-name">Enter Your Hero Name:</label>
+                    <input type="text" id="player-name" placeholder="Super Kid..." maxlength="15">
+                </div>
+
+                <div class="avatar-select-container">
+                    <h3>Choose Your Character</h3>
+                    <div class="avatar-grid">
+                        <div class="avatar-option card-3d" data-avatar="sparky" tabindex="0">
+                            <div class="avatar-img-wrap">
+                                <img src="assets/images/avatar_sparky.png" alt="Sparky the Puppy">
+                            </div>
+                            <span class="avatar-name">Sparky</span>
+                            <span class="avatar-desc">Super Puppy</span>
+                        </div>
+                        <div class="avatar-option card-3d" data-avatar="lily" tabindex="0">
+                            <div class="avatar-img-wrap">
+                                <img src="assets/images/avatar_lily.png" alt="Lily the Kitten">
+                            </div>
+                            <span class="avatar-name">Lily</span>
+                            <span class="avatar-desc">Helper Kitten</span>
+                        </div>
+                        <div class="avatar-option card-3d" data-avatar="leo" tabindex="0">
+                            <div class="avatar-img-wrap">
+                                <img src="assets/images/avatar_leo.png" alt="Leo the Lion">
+                            </div>
+                            <span class="avatar-name">Leo</span>
+                            <span class="avatar-desc">Kind Lion</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="btn-start-game" class="btn-primary-3d disabled">
+                    <span>Let's Go!</span> <i class="fas fa-play"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. TOWN MAP SCREEN -->
+        <section id="screen-map" class="game-screen">
+            <header class="game-header">
+                <div class="player-hud">
+                    <div class="hud-profile">
+                        <img id="hud-avatar" src="assets/images/avatar_sparky.png" alt="Player Avatar">
+                        <div>
+                            <span id="hud-name">Super Kid</span>
+                            <span class="hud-role">Civic Hero Cadet</span>
+                        </div>
+                    </div>
+                    <div class="hud-stats">
+                        <div class="stat-badge score-badge">
+                            <i class="fas fa-star animated-star"></i>
+                            <span id="hud-score">0</span> pts
+                        </div>
+                    </div>
+                </div>
+                <div class="hud-actions">
+                    <button id="btn-goto-trophy" class="btn-secondary-3d">
+                        <i class="fas fa-trophy"></i> Trophy Room
+                    </button>
+                </div>
+            </header>
+
+            <main class="map-layout">
+                <h2 class="section-title">Where would you like to help today?</h2>
+                <div class="map-grid">
+                    <!-- Sunny Park -->
+                    <div class="map-node card-3d" data-location="park">
+                        <div class="node-image" style="background-image: url('assets/images/bg_park.png');">
+                            <div class="node-badge-status lock-icon"><i class="fas fa-lock-open"></i></div>
+                            <div class="node-status-check"><i class="fas fa-check-circle"></i> Done</div>
+                        </div>
+                        <div class="node-info">
+                            <h4>Sunny Park</h4>
+                            <p>Learn recycling and sharing</p>
+                            <span class="node-tag"><i class="fas fa-seedling"></i> Eco & Sharing</span>
+                        </div>
+                    </div>
+
+                    <!-- School Bus -->
+                    <div class="map-node card-3d" data-location="bus">
+                        <div class="node-image" style="background-image: url('assets/images/bg_bus.png');">
+                            <div class="node-badge-status lock-icon"><i class="fas fa-lock-open"></i></div>
+                            <div class="node-status-check"><i class="fas fa-check-circle"></i> Done</div>
+                        </div>
+                        <div class="node-info">
+                            <h4>School Bus</h4>
+                            <p>Practice bus safety and courtesy</p>
+                            <span class="node-tag"><i class="fas fa-bus"></i> Safety & Respect</span>
+                        </div>
+                    </div>
+
+                    <!-- Manner Mart -->
+                    <div class="map-node card-3d" data-location="mart">
+                        <div class="node-image" style="background-image: url('assets/images/bg_mart.png');">
+                            <div class="node-badge-status lock-icon"><i class="fas fa-lock-open"></i></div>
+                            <div class="node-status-check"><i class="fas fa-check-circle"></i> Done</div>
+                        </div>
+                        <div class="node-info">
+                            <h4>Manner Mart</h4>
+                            <p>Be polite to workers and helpful</p>
+                            <span class="node-tag"><i class="fas fa-shopping-basket"></i> Kindness</span>
+                        </div>
+                    </div>
+
+                    <!-- Neighbor Street -->
+                    <div class="map-node card-3d" data-location="street">
+                        <div class="node-image" style="background-image: url('assets/images/bg_street.png');">
+                            <div class="node-badge-status lock-icon"><i class="fas fa-lock-open"></i></div>
+                            <div class="node-status-check"><i class="fas fa-check-circle"></i> Done</div>
+                        </div>
+                        <div class="node-info">
+                            <h4>Neighbor Street</h4>
+                            <p>Help neighbors and control noise</p>
+                            <span class="node-tag"><i class="fas fa-home"></i> Community Care</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </section>
+
+        <!-- 3. SCENARIO PLAY SCREEN -->
+        <section id="screen-scenario" class="game-screen">
+            <div id="scenario-bg" class="scenario-background"></div>
+            <div class="scenario-layout">
+                <div class="scenario-header">
+                    <button id="btn-back-to-map" class="btn-back"><i class="fas fa-arrow-left"></i> Back to Map</button>
+                    <div class="scenario-progress">
+                        <span id="scenario-index">Scenario 1 of 2</span>
+                        <div class="progress-bar-wrap">
+                            <div id="scenario-progress-fill" class="progress-bar-fill" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scenario-content-grid">
+                    <!-- Host / Avatar Speaking -->
+                    <div class="scenario-host card-3d">
+                        <img id="scenario-host-img" src="assets/images/avatar_sparky.png" alt="Hero Avatar">
+                        <div class="speech-bubble">
+                            <p id="scenario-dialog">Scenario description loading...</p>
+                        </div>
+                        <button id="btn-speak-dialog" class="btn-secondary-3d btn-speak-dialog">
+                            <i class="fas fa-volume-up"></i> Read Aloud
+                        </button>
+                    </div>
+
+                    <!-- Play Sandbox Panel -->
+                    <div class="scenario-sandbox-panel card-3d">
+                        <div class="sandbox-header">
+                            <h3 id="scenario-title">Level Challenge</h3>
+                            <p id="scenario-context">Interact with the objects to solve the challenge!</p>
+                        </div>
+                        <div id="scenario-sandbox" class="sandbox-play-area">
+                            <!-- Injected dynamically by game.js -->
+                        </div>
+                        <div id="sandbox-instructions" class="sandbox-instructions-bar">
+                            <!-- Injected dynamically by game.js -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. TRASH SORTER MINI-GAME SCREEN -->
+        <section id="screen-minigame" class="game-screen">
+            <div class="minigame-layout">
+                <header class="minigame-header">
+                    <button id="btn-minigame-quit" class="btn-back"><i class="fas fa-arrow-left"></i> Quit Game</button>
+                    <h2><i class="fas fa-recycle animated-spin-slow"></i> Eco Sorter Mini-Game</h2>
+                    <div class="minigame-timer-score">
+                        <div class="score-badge">Items Sorted: <span id="minigame-score">0</span>/6</div>
+                    </div>
+                </header>
+
+                <div class="minigame-container">
+                    <div class="minigame-instructions">
+                        <p>Drag the items below to the correct recycling bins! Match them properly to earn points.</p>
+                    </div>
+
+                    <!-- Item Spawner Area -->
+                    <div id="drag-items-area" class="drag-items-area">
+                        <!-- Injected by game.js -->
+                    </div>
+
+                    <!-- Target Bins -->
+                    <div class="bins-container">
+                        <div class="bin card-3d" data-bin="recycle">
+                            <div class="bin-icon"><i class="fas fa-trash-restore"></i></div>
+                            <div class="bin-label">Recycle</div>
+                            <span class="bin-desc">Plastic, Paper & Metal</span>
+                        </div>
+                        <div class="bin card-3d" data-bin="organic">
+                            <div class="bin-icon"><i class="fas fa-apple-whole"></i></div>
+                            <div class="bin-label">Organic</div>
+                            <span class="bin-desc">Food Waste & Peels</span>
+                        </div>
+                        <div class="bin card-3d" data-bin="landfill">
+                            <div class="bin-icon"><i class="fas fa-trash"></i></div>
+                            <div class="bin-label">General Trash</div>
+                            <span class="bin-desc">Diapers, Foil, Broken Glass</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. TROPHY ROOM & CERTIFICATE SCREEN -->
+        <section id="screen-trophy" class="game-screen">
+            <header class="game-header">
+                <button id="btn-trophy-back" class="btn-back"><i class="fas fa-arrow-left"></i> Back to Map</button>
+                <h2><i class="fas fa-award"></i> Trophy Room & Diploma</h2>
+            </header>
+
+            <main class="trophy-layout">
+                <div class="trophy-columns">
+                    <!-- Badges & Skills Section -->
+                    <div class="badges-panel card-3d">
+                        <h3>Your Honor Badges</h3>
+                        <p class="badges-desc">Complete all levels to unlock every badge!</p>
+                        
+                        <div class="badges-showcase">
+                            <!-- Eco Warrior -->
+                            <div class="badge-item locked" id="badge-park">
+                                <div class="badge-ring">
+                                    <div class="badge-center"><i class="fas fa-leaf"></i></div>
+                                </div>
+                                <h4>Eco Warrior</h4>
+                                <span class="badge-status-txt">Locked</span>
+                            </div>
+
+                            <!-- Kindness Keeper -->
+                            <div class="badge-item locked" id="badge-bus">
+                                <div class="badge-ring">
+                                    <div class="badge-center"><i class="fas fa-heart"></i></div>
+                                </div>
+                                <h4>Kindness Keeper</h4>
+                                <span class="badge-status-txt">Locked</span>
+                            </div>
+
+                            <!-- Respect Ranger -->
+                            <div class="badge-item locked" id="badge-mart">
+                                <div class="badge-ring">
+                                    <div class="badge-center"><i class="fas fa-smile"></i></div>
+                                </div>
+                                <h4>Respect Ranger</h4>
+                                <span class="badge-status-txt">Locked</span>
+                            </div>
+
+                            <!-- Community Champion -->
+                            <div class="badge-item locked" id="badge-street">
+                                <div class="badge-ring">
+                                    <div class="badge-center"><i class="fas fa-users"></i></div>
+                                </div>
+                                <h4>Community Hero</h4>
+                                <span class="badge-status-txt">Locked</span>
+                            </div>
+                        </div>
+
+                        <!-- Civic Skills Dashboard -->
+                        <div class="skills-dashboard">
+                            <h3 class="skills-title"><i class="fas fa-chart-bar"></i> Civic Skills Report</h3>
+                            <div class="skill-meter-group">
+                                <div class="skill-meter-item">
+                                    <span class="skill-meter-label"><i class="fas fa-heart" style="color: #ff7675;"></i> Kindness & Respect</span>
+                                    <div class="skill-progress-bar-wrap">
+                                        <div id="meter-kindness" class="skill-progress-bar-fill" style="width: 0%;"></div>
+                                    </div>
+                                    <span id="txt-meter-kindness" class="skill-meter-percent">0%</span>
+                                </div>
+                                <div class="skill-meter-item">
+                                    <span class="skill-meter-label"><i class="fas fa-leaf" style="color: #55efc4;"></i> Eco Sense</span>
+                                    <div class="skill-progress-bar-wrap">
+                                        <div id="meter-eco" class="skill-progress-bar-fill" style="width: 0%;"></div>
+                                    </div>
+                                    <span id="txt-meter-eco" class="skill-meter-percent">0%</span>
+                                </div>
+                                <div class="skill-meter-item">
+                                    <span class="skill-meter-label"><i class="fas fa-handshake" style="color: #fdcb6e;"></i> Community Care</span>
+                                    <div class="skill-progress-bar-wrap">
+                                        <div id="meter-community" class="skill-progress-bar-fill" style="width: 0%;"></div>
+                                    </div>
+                                    <span id="txt-meter-community" class="skill-meter-percent">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Certificate / Diploma Section -->
+                    <div class="certificate-panel card-3d">
+                        <div id="diploma-print-area" class="diploma-frame">
+                            <div class="diploma-inner">
+                                <div class="diploma-header">
+                                    <i class="fas fa-ribbon diploma-seal"></i>
+                                    <h3>CIVIC HERO ACADEMY</h3>
+                                    <h4>DIPLOMA OF EXCELLENCE</h4>
+                                </div>
+                                <div class="diploma-body">
+                                    <p class="text-certify">This certifies that</p>
+                                    <h2 id="cert-name" class="cert-name">SUPER HERO</h2>
+                                    <p class="text-reason">has successfully completed all citizenship and manners courses in Manner Town, demonstrating outstanding kindness, community care, and safety skills.</p>
+                                </div>
+                                <div class="diploma-footer">
+                                    <div class="sign-block">
+                                        <span class="signature">Mayor Manner</span>
+                                        <div class="sign-line"></div>
+                                        <span class="sign-label">Mayor of Manner Town</span>
+                                    </div>
+                                    <div class="cert-avatar-wrap">
+                                        <img id="cert-avatar" src="assets/images/avatar_sparky.png" alt="Avatar Character">
+                                    </div>
+                                    <div class="sign-block">
+                                        <span class="signature-date" id="cert-date">July 2026</span>
+                                        <div class="sign-line"></div>
+                                        <span class="sign-label">Date Completed</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="certificate-actions">
+                            <button id="btn-print-certificate" class="btn-primary-3d disabled">
+                                <i class="fas fa-print"></i> Print Certificate
+                            </button>
+                            <p class="print-note">Print your certificate once you complete all levels!</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </section>
+
+        <!-- DYNAMIC MODALS -->
+        <!-- Educational Feedback Modal -->
+        <div id="feedback-modal" class="modal-overlay">
+            <div class="modal-content card-3d">
+                <div class="modal-animation-wrap">
+                    <div id="modal-icon-bg" class="modal-icon-bg success">
+                        <i id="modal-icon" class="fas fa-check"></i>
+                    </div>
+                </div>
+                <h3 id="modal-title">Awesome Job!</h3>
+                <p id="modal-explanation">Explanation text goes here...</p>
+                <div class="modal-points" id="modal-points-wrap">+10 Civic Points</div>
+                <button id="btn-modal-next" class="btn-primary-3d">
+                    <span>Continue</span> <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Main Game Script -->
+    <script src="game.js"></script>
+</body>
+</html>
