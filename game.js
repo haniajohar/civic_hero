@@ -17,7 +17,19 @@ const state = {
     currentScenarioIdx: 0,
     soundEnabled: true,
     audioCtx: null,
-    activeTimer: null
+    activeTimer: null,
+    
+    // Arcade Progression Stats
+    xp: 0,
+    titleLevel: 1, // 1: Cadet, 2: Helper, 3: Protector, 4: Super Citizen
+    levelStars: {
+        park: 0,
+        bus: 0,
+        mart: 0,
+        street: 0
+    },
+    levelMistakes: 0,
+    justUnlocked: null // Tracks if a level was unlocked in the current session for map animation
 };
 
 // Avatar configurations
@@ -34,6 +46,26 @@ const locations = {
     mart: { name: "Manner Mart", badge: "badge-mart", badgeName: "Respect Ranger" },
     street: { name: "Neighbor Street", badge: "badge-street", badgeName: "Community Hero" }
 };
+
+// Level Unlocking Progression Helper
+function isLocationUnlocked(loc) {
+    if (loc === 'park') return true;
+    if (loc === 'bus') return state.completedLocations.park;
+    if (loc === 'mart') return state.completedLocations.bus;
+    if (loc === 'street') return state.completedLocations.mart;
+    return false;
+}
+
+// Title Name Helper
+function getTitleName(level) {
+    switch (level) {
+        case 1: return "Level 1: Civic Cadet";
+        case 2: return "Level 2: Kind Helper";
+        case 3: return "Level 3: Civic Protector";
+        case 4: return "Level 4: Super Citizen";
+        default: return "Level 4: Super Citizen";
+    }
+}
 
 // --- 2. DYNAMIC INTERACTIVE SCENARIOS ---
 const scenarios = {
@@ -307,12 +339,14 @@ const scenarios = {
                     playSound('error');
                     btnRude.style.animation = 'wobbly-legs 0.5s ease';
                     setTimeout(() => btnRude.style.animation = '', 500);
+                    state.levelMistakes++;
                 });
 
                 btnSilent.addEventListener('click', () => {
                     playSound('error');
                     btnSilent.style.animation = 'wobbly-legs 0.5s ease';
                     setTimeout(() => btnSilent.style.animation = '', 500);
+                    state.levelMistakes++;
                 });
             }
         }
@@ -386,6 +420,11 @@ const scenarios = {
                     if (completed) return;
                     slider.value = 0;
                     doorFrame.classList.remove('open');
+                    
+                    // If neighbor was crossing and we closed the door on them, it's a mistake!
+                    if (neighborPosition > -80) {
+                        state.levelMistakes++;
+                    }
                 });
                 
                 slider.addEventListener('input', () => {
@@ -480,6 +519,9 @@ function makeElementDraggable(el, onDropCheck, canDragPredicate) {
             setTimeout(() => {
                 el.style.animation = 'wobbly-legs 0.5s ease 2';
             }, 10);
+            
+            // Track mistake
+            state.levelMistakes++;
             return;
         }
         el.setPointerCapture(e.pointerId);
@@ -514,6 +556,9 @@ function makeElementDraggable(el, onDropCheck, canDragPredicate) {
             el.style.transform = `translate(0px, 0px)`;
             playSound('error');
             if (navigator.vibrate) navigator.vibrate(100);
+            
+            // Track mistake
+            state.levelMistakes++;
         }
     }
 
@@ -874,16 +919,79 @@ btnStartGame.addEventListener('click', () => {
 
 // --- 9. MAP SCREEN SYSTEM ---
 function renderMapNodes() {
+    // Render XP HUD progress
+    let currentLvlXp = 0;
+    let nextLvlThreshold = 100;
+    
+    // Determine title level based on total XP
+    if (state.xp >= 300) {
+        state.titleLevel = 4;
+        currentLvlXp = 100;
+        nextLvlThreshold = 100;
+    } else if (state.xp >= 200) {
+        state.titleLevel = 3;
+        currentLvlXp = state.xp - 200;
+    } else if (state.xp >= 100) {
+        state.titleLevel = 2;
+        currentLvlXp = state.xp - 100;
+    } else {
+        state.titleLevel = 1;
+        currentLvlXp = state.xp;
+    }
+    
+    document.getElementById('hud-level').textContent = getTitleName(state.titleLevel);
+    document.getElementById('hud-xp').textContent = state.xp >= 300 ? "MAX" : currentLvlXp;
+    
+    const xpPercent = state.xp >= 300 ? 100 : (currentLvlXp / nextLvlThreshold) * 100;
+    document.getElementById('hud-xp-fill').style.width = `${xpPercent}%`;
+
+    // Render locked nodes & completed states & stars
     document.querySelectorAll('.map-node').forEach(node => {
         const locationId = node.dataset.location;
         const isCompleted = state.completedLocations[locationId];
+        const isUnlocked = isLocationUnlocked(locationId);
 
+        // Lock / Unlock toggle
+        if (isUnlocked) {
+            node.classList.remove('locked');
+        } else {
+            node.classList.add('locked');
+        }
+
+        // Complete state check
         if (isCompleted) {
             node.classList.add('completed');
         } else {
             node.classList.remove('completed');
         }
+
+        // Render Stars on map nodes
+        const starsContainer = document.getElementById(`stars-${locationId}`);
+        if (starsContainer) {
+            starsContainer.innerHTML = '';
+            const starsCount = state.levelStars[locationId] || 0;
+            for (let i = 1; i <= 3; i++) {
+                if (i <= starsCount) {
+                    starsContainer.innerHTML += '<i class="fas fa-star gold"></i>';
+                } else {
+                    starsContainer.innerHTML += '<i class="far fa-star"></i>';
+                }
+            }
+        }
     });
+
+    // Check if new level is unlocking and play unlock animation
+    if (state.justUnlocked) {
+        const targetNode = document.getElementById(`node-${state.justUnlocked}`);
+        if (targetNode) {
+            playSound('victory');
+            targetNode.classList.add('unlocking');
+            setTimeout(() => {
+                targetNode.classList.remove('unlocking');
+            }, 800);
+        }
+        state.justUnlocked = null; // reset
+    }
 
     const allDone = Object.values(state.completedLocations).every(status => status === true);
     const btnPrint = document.getElementById('btn-print-certificate');
@@ -899,8 +1007,16 @@ function renderMapNodes() {
 document.querySelectorAll('.map-node').forEach(node => {
     node.addEventListener('click', () => {
         const loc = node.dataset.location;
+        
+        // Gate check: return early if locked
+        if (!isLocationUnlocked(loc)) {
+            playSound('error');
+            return;
+        }
+
         state.currentLocation = loc;
         state.currentScenarioIdx = 0;
+        state.levelMistakes = 0; // Reset mistake counters for level
         
         playSound('click');
         startScenario();
@@ -1005,9 +1121,113 @@ function triggerSuccess(explanation) {
 }
 
 function completeActiveLocation() {
-    state.completedLocations[state.currentLocation] = true;
-    navigateTo('screen-map');
-    playSound('victory');
+    const loc = state.currentLocation;
+    const isFirstTime = !state.completedLocations[loc];
+
+    // 1. Calculate Stars
+    const earnedStars = state.levelMistakes === 0 ? 3 : (state.levelMistakes === 1 ? 2 : 1);
+    const previousStars = state.levelStars[loc] || 0;
+
+    if (earnedStars > previousStars) {
+        state.levelStars[loc] = earnedStars;
+    }
+
+    // Star XP mapping helper
+    function getXpForStars(s) {
+        if (s === 3) return 50;
+        if (s === 2) return 35;
+        return 20; // 1 star
+    }
+
+    // 2. Award XP
+    let awardedXp = 0;
+    if (isFirstTime) {
+        awardedXp = getXpForStars(earnedStars);
+        state.xp += awardedXp;
+        
+        // Track unlocks for map unlock shake animations
+        if (loc === 'park') state.justUnlocked = 'bus';
+        else if (loc === 'bus') state.justUnlocked = 'mart';
+        else if (loc === 'mart') state.justUnlocked = 'street';
+    } else {
+        // Replaying
+        if (earnedStars > previousStars) {
+            awardedXp = getXpForStars(earnedStars) - getXpForStars(previousStars);
+            state.xp += awardedXp;
+        } else {
+            // Flat replay bonus
+            awardedXp = 5;
+            state.xp += awardedXp;
+        }
+    }
+
+    // 3. Check Level Up
+    const previousTitleLevel = state.titleLevel;
+    let newTitleLevel = 1;
+    if (state.xp >= 300) newTitleLevel = 4;
+    else if (state.xp >= 200) newTitleLevel = 3;
+    else if (state.xp >= 100) newTitleLevel = 2;
+    
+    let leveledUp = false;
+    if (newTitleLevel > previousTitleLevel) {
+        state.titleLevel = newTitleLevel;
+        leveledUp = true;
+    }
+
+    // Mark completed
+    state.completedLocations[loc] = true;
+
+    // 4. Render Level Complete Modal
+    const modal = document.getElementById('level-complete-modal');
+    const title = document.getElementById('lvl-comp-title');
+    const subtitle = document.getElementById('lvl-comp-subtitle');
+    const feedback = document.getElementById('lvl-comp-feedback');
+    const points = document.getElementById('lvl-comp-points');
+    const starsContainer = document.getElementById('lvl-comp-stars');
+
+    // Title & Sound chimes
+    if (leveledUp) {
+        title.textContent = "🎉 LEVEL UP!";
+        feedback.textContent = `Amazing! You are now a ${getTitleName(state.titleLevel)}!`;
+        playSound('victory');
+    } else {
+        title.textContent = "Level Completed!";
+        if (earnedStars === 3) {
+            feedback.textContent = "Flawless work! A perfect role model for Manner Town!";
+        } else if (earnedStars === 2) {
+            feedback.textContent = "Great work! Almost perfect! Try again to get 3 stars.";
+        } else {
+            feedback.textContent = "You did it! Keep practicing to get a higher star rating.";
+        }
+        playSound('victory');
+    }
+
+    subtitle.textContent = `You earned the badge: ${locations[loc].badgeName}!`;
+    points.textContent = `+${awardedXp} XP Awarded!`;
+
+    // Render stars with staggered animation
+    starsContainer.innerHTML = '';
+    for (let i = 1; i <= 3; i++) {
+        if (i <= earnedStars) {
+            starsContainer.innerHTML += `<i class="fas fa-star gold star-delay-${i}"></i>`;
+        } else {
+            starsContainer.innerHTML += `<i class="far fa-star star-delay-${i}"></i>`;
+        }
+    }
+
+    // Show modal
+    modal.classList.add('active');
+    startConfetti();
+
+    // Next button click listener
+    const nextBtn = document.getElementById('btn-lvl-comp-next');
+    const newNextBtn = nextBtn.cloneNode(true);
+    nextBtn.parentNode.replaceChild(newNextBtn, nextBtn);
+
+    newNextBtn.addEventListener('click', () => {
+        modal.classList.remove('active');
+        navigateTo('screen-map');
+    });
 }
 
 document.getElementById('btn-back-to-map').addEventListener('click', () => {
@@ -1102,14 +1322,12 @@ function initDragAndDrop() {
                     
                     if (dragScore === trashItems.length) {
                         setTimeout(() => {
-                            state.completedLocations.park = true;
-                            startConfetti();
-                            navigateTo('screen-map');
-                            playSound('victory');
+                            completeActiveLocation();
                         }, 800);
                     }
                 } else {
                     playSound('error');
+                    state.levelMistakes++;
                     draggedElement.style.animation = 'none';
                     setTimeout(() => {
                         draggedElement.style.animation = 'floating-badge 0.5s ease 2';
@@ -1173,14 +1391,12 @@ function initDragAndDrop() {
                         
                         if (dragScore === trashItems.length) {
                             setTimeout(() => {
-                                state.completedLocations.park = true;
-                                startConfetti();
-                                navigateTo('screen-map');
-                                playSound('victory');
+                                completeActiveLocation();
                             }, 800);
                         }
                     } else {
                         playSound('error');
+                        state.levelMistakes++;
                     }
                 }
             }

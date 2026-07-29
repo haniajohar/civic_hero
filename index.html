@@ -77,10 +77,16 @@
                         <img id="hud-avatar" src="assets/images/avatar_sparky.png" alt="Player Avatar">
                         <div>
                             <span id="hud-name">Super Kid</span>
-                            <span class="hud-role">Civic Hero Cadet</span>
+                            <span id="hud-level" class="hud-role">Level 1: Civic Cadet</span>
                         </div>
                     </div>
                     <div class="hud-stats">
+                        <div class="xp-progress-container">
+                            <span class="xp-label">XP: <span id="hud-xp">0</span> / 100</span>
+                            <div class="xp-bar-wrap">
+                                <div id="hud-xp-fill" class="xp-bar-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
                         <div class="stat-badge score-badge">
                             <i class="fas fa-star animated-star"></i>
                             <span id="hud-score">0</span> pts
@@ -98,53 +104,65 @@
                 <h2 class="section-title">Where would you like to help today?</h2>
                 <div class="map-grid">
                     <!-- Sunny Park -->
-                    <div class="map-node card-3d" data-location="park">
+                    <div class="map-node card-3d" data-location="park" id="node-park">
                         <div class="node-image" style="background-image: url('assets/images/bg_park.png');">
-                            <div class="node-badge-status lock-icon"><i class="fas fa-lock-open"></i></div>
+                            <div class="node-lock-overlay" id="lock-park"><i class="fas fa-lock"></i></div>
                             <div class="node-status-check"><i class="fas fa-check-circle"></i> Done</div>
                         </div>
                         <div class="node-info">
                             <h4>Sunny Park</h4>
                             <p>Learn recycling and sharing</p>
+                            <div class="node-stars" id="stars-park">
+                                <i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
+                            </div>
                             <span class="node-tag"><i class="fas fa-seedling"></i> Eco & Sharing</span>
                         </div>
                     </div>
 
                     <!-- School Bus -->
-                    <div class="map-node card-3d" data-location="bus">
+                    <div class="map-node card-3d" data-location="bus" id="node-bus">
                         <div class="node-image" style="background-image: url('assets/images/bg_bus.png');">
-                            <div class="node-badge-status lock-icon"><i class="fas fa-lock-open"></i></div>
+                            <div class="node-lock-overlay" id="lock-bus"><i class="fas fa-lock"></i></div>
                             <div class="node-status-check"><i class="fas fa-check-circle"></i> Done</div>
                         </div>
                         <div class="node-info">
                             <h4>School Bus</h4>
                             <p>Practice bus safety and courtesy</p>
+                            <div class="node-stars" id="stars-bus">
+                                <i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
+                            </div>
                             <span class="node-tag"><i class="fas fa-bus"></i> Safety & Respect</span>
                         </div>
                     </div>
 
                     <!-- Manner Mart -->
-                    <div class="map-node card-3d" data-location="mart">
+                    <div class="map-node card-3d" data-location="mart" id="node-mart">
                         <div class="node-image" style="background-image: url('assets/images/bg_mart.png');">
-                            <div class="node-badge-status lock-icon"><i class="fas fa-lock-open"></i></div>
+                            <div class="node-lock-overlay" id="lock-mart"><i class="fas fa-lock"></i></div>
                             <div class="node-status-check"><i class="fas fa-check-circle"></i> Done</div>
                         </div>
                         <div class="node-info">
                             <h4>Manner Mart</h4>
                             <p>Be polite to workers and helpful</p>
+                            <div class="node-stars" id="stars-mart">
+                                <i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
+                            </div>
                             <span class="node-tag"><i class="fas fa-shopping-basket"></i> Kindness</span>
                         </div>
                     </div>
 
                     <!-- Neighbor Street -->
-                    <div class="map-node card-3d" data-location="street">
+                    <div class="map-node card-3d" data-location="street" id="node-street">
                         <div class="node-image" style="background-image: url('assets/images/bg_street.png');">
-                            <div class="node-badge-status lock-icon"><i class="fas fa-lock-open"></i></div>
+                            <div class="node-lock-overlay" id="lock-street"><i class="fas fa-lock"></i></div>
                             <div class="node-status-check"><i class="fas fa-check-circle"></i> Done</div>
                         </div>
                         <div class="node-info">
                             <h4>Neighbor Street</h4>
                             <p>Help neighbors and control noise</p>
+                            <div class="node-stars" id="stars-street">
+                                <i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
+                            </div>
                             <span class="node-tag"><i class="fas fa-home"></i> Community Care</span>
                         </div>
                     </div>
@@ -375,6 +393,30 @@
                 <div class="modal-points" id="modal-points-wrap">+10 Civic Points</div>
                 <button id="btn-modal-next" class="btn-primary-3d">
                     <span>Continue</span> <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Level Complete Celebration Modal -->
+        <div id="level-complete-modal" class="modal-overlay">
+            <div class="modal-content card-3d level-complete-card">
+                <div class="modal-animation-wrap">
+                    <div class="level-complete-badge-ring">
+                        <i class="fas fa-trophy level-complete-trophy animate-spin-slow" style="color: #f1c40f; font-size: 3rem;"></i>
+                    </div>
+                </div>
+                <h2 id="lvl-comp-title">Level Completed!</h2>
+                <h3 id="lvl-comp-subtitle">You earned a badge!</h3>
+                
+                <div class="stars-earned-container" id="lvl-comp-stars">
+                    <!-- Injected dynamically by game.js -->
+                </div>
+                
+                <p id="lvl-comp-feedback">Great job! You made Manner Town a better place.</p>
+                <div class="modal-points" id="lvl-comp-points">+50 XP Awarded!</div>
+                
+                <button id="btn-lvl-comp-next" class="btn-primary-3d">
+                    <span>Back to Map</span> <i class="fas fa-map-location-dot"></i>
                 </button>
             </div>
         </div>
