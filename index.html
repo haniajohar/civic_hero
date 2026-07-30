@@ -25,6 +25,7 @@
 
         <!-- 1. WELCOME & AVATAR SCREEN -->
         <section id="screen-welcome" class="game-screen active">
+            <button id="btn-welcome-settings" class="btn-settings-toggle top-right" title="Settings"><i class="fas fa-cog"></i></button>
             <div class="welcome-bg-overlay"></div>
             <div class="welcome-content card-3d">
                 <h1 class="game-title 3d-text">CIVIC HERO</h1>
@@ -64,7 +65,10 @@
                 </div>
 
                 <button id="btn-start-game" class="btn-primary-3d disabled">
-                    <span>Let's Go!</span> <i class="fas fa-play"></i>
+                    <span>New Game</span> <i class="fas fa-play"></i>
+                </button>
+                <button id="btn-resume-game" class="btn-primary-3d resume-btn" style="display: none; margin-top: 15px;">
+                    <span>Resume Adventure</span> <i class="fas fa-rotate-right"></i>
                 </button>
             </div>
         </section>
@@ -94,6 +98,9 @@
                     </div>
                 </div>
                 <div class="hud-actions">
+                    <button id="btn-map-settings" class="btn-settings-toggle header-settings" title="Settings">
+                        <i class="fas fa-cog"></i>
+                    </button>
                     <button id="btn-goto-trophy" class="btn-secondary-3d">
                         <i class="fas fa-trophy"></i> Trophy Room
                     </button>
@@ -418,6 +425,58 @@
                 <button id="btn-lvl-comp-next" class="btn-primary-3d">
                     <span>Back to Map</span> <i class="fas fa-map-location-dot"></i>
                 </button>
+            </div>
+        </div>
+
+        <!-- Settings & Accessibility Modal -->
+        <div id="settings-modal" class="modal-overlay">
+            <div class="modal-content card-3d settings-card">
+                <h3>Settings & Access</h3>
+                
+                <div class="settings-options-grid">
+                    <div class="settings-row">
+                        <span class="settings-desc"><i class="fas fa-music"></i> Background Music</span>
+                        <label class="switch-toggle">
+                            <input type="checkbox" id="chk-setting-music">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="settings-row">
+                        <span class="settings-desc"><i class="fas fa-volume-up"></i> Sound Effects</span>
+                        <label class="switch-toggle">
+                            <input type="checkbox" id="chk-setting-sfx" checked>
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-row">
+                        <span class="settings-desc"><i class="fas fa-microphone"></i> Read Aloud Dialog</span>
+                        <label class="switch-toggle">
+                            <input type="checkbox" id="chk-setting-autoplay">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-row">
+                        <span class="settings-desc"><i class="fas fa-font"></i> Dyslexia Font</span>
+                        <label class="switch-toggle">
+                            <input type="checkbox" id="chk-setting-dyslexia">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <hr class="settings-divider">
+
+                <div class="settings-actions">
+                    <button id="btn-settings-reset" class="btn-danger-3d">
+                        <i class="fas fa-trash-alt"></i> Reset Game
+                    </button>
+                    <button id="btn-settings-close" class="btn-primary-3d">
+                        <span>Save & Close</span>
+                    </button>
+                </div>
             </div>
         </div>
 

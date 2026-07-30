@@ -29,7 +29,12 @@ const state = {
         street: 0
     },
     levelMistakes: 0,
-    justUnlocked: null // Tracks if a level was unlocked in the current session for map animation
+    justUnlocked: null, // Tracks if a level was unlocked in the current session for map animation
+    
+    // Market Accessibility & BGM settings
+    musicEnabled: false,
+    ttsAutoplay: false,
+    dyslexiaFont: false
 };
 
 // Avatar configurations
@@ -507,9 +512,8 @@ function makeElementDraggable(el, onDropCheck, canDragPredicate) {
     // Prevent browser native drag behaviors
     el.addEventListener('dragstart', (e) => e.preventDefault());
 
+    // Main interaction start
     el.addEventListener('pointerdown', dragStart);
-    document.addEventListener('pointerup', dragEnd);
-    document.addEventListener('pointermove', drag);
 
     function dragStart(e) {
         if (canDragPredicate && !canDragPredicate()) {
@@ -524,19 +528,26 @@ function makeElementDraggable(el, onDropCheck, canDragPredicate) {
             state.levelMistakes++;
             return;
         }
-        el.setPointerCapture(e.pointerId);
+        
         active = true;
         el.classList.add('dragging');
         initialX = e.clientX - xOffset;
         initialY = e.clientY - yOffset;
         playSound('click');
+
+        // Capture pointer moves globally to avoid scroll hijacking
+        document.addEventListener('pointermove', drag, { passive: false });
+        document.addEventListener('pointerup', dragEnd);
     }
 
     function dragEnd(e) {
         if (!active) return;
-        el.releasePointerCapture(e.pointerId);
         active = false;
         el.classList.remove('dragging');
+        
+        // Remove tracking listeners
+        document.removeEventListener('pointermove', drag);
+        document.removeEventListener('pointerup', dragEnd);
         
         // Calculate center of the element relative to screen
         const rect = el.getBoundingClientRect();
@@ -564,7 +575,7 @@ function makeElementDraggable(el, onDropCheck, canDragPredicate) {
 
     function drag(e) {
         if (!active) return;
-        e.preventDefault();
+        e.preventDefault(); // Allowed because listener is marked non-passive
         currentX = e.clientX - initialX;
         currentY = e.clientY - initialY;
         xOffset = currentX;
@@ -577,7 +588,8 @@ function isOverElement(cx, cy, targetId) {
     const target = document.getElementById(targetId);
     if (!target) return false;
     const r = target.getBoundingClientRect();
-    return (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom);
+    const buffer = 40; // Forgiving hit detection buffer for children
+    return (cx >= r.left - buffer && cx <= r.right + buffer && cy >= r.top - buffer && cy <= r.bottom + buffer);
 }
 
 
@@ -659,6 +671,106 @@ function playSound(type) {
             noteOsc.start(now + (index * 0.1));
             noteOsc.stop(now + (index * 0.1) + 0.3);
         });
+    }
+}
+
+// --- 4b. PROCEDURAL BACKGROUND MUSIC (BGM) SYSTEM ---
+let bgmIntervalId = null;
+let bgmNoteIndex = 0;
+// Gentle Major Pentatonic arpeggio loop
+const bgmMelody = [261.63, 329.63, 392.00, 523.25, 440.00, 392.00, 329.63, 293.66]; 
+
+function playBgmStep() {
+    if (!state.musicEnabled) return;
+    initAudio();
+    if (state.audioCtx.state === 'suspended') return;
+    
+    const osc = state.audioCtx.createOscillator();
+    const gainNode = state.audioCtx.createGain();
+    
+    osc.type = 'sine'; // Soft flute/sine sound
+    const freq = bgmMelody[bgmNoteIndex];
+    osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
+    
+    // Very quiet arpeggiator envelope
+    gainNode.gain.setValueAtTime(0.001, state.audioCtx.currentTime);
+    gainNode.gain.linearRampToValueAtTime(0.02, state.audioCtx.currentTime + 0.05); // max 2% volume
+    gainNode.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + 0.7);
+    
+    osc.connect(gainNode);
+    gainNode.connect(state.audioCtx.destination);
+    
+    osc.start();
+    osc.stop(state.audioCtx.currentTime + 0.75);
+    
+    bgmNoteIndex = (bgmNoteIndex + 1) % bgmMelody.length;
+}
+
+function startBgm() {
+    if (bgmIntervalId) return;
+    if (!state.musicEnabled) return;
+    playBgmStep();
+    bgmIntervalId = setInterval(playBgmStep, 600); // gentler note timing
+}
+
+function stopBgm() {
+    if (bgmIntervalId) {
+        clearInterval(bgmIntervalId);
+        bgmIntervalId = null;
+    }
+}
+
+// --- 4c. PERSISTENT SAVE SYSTEM (LOCAL STORAGE) ---
+function saveGame() {
+    const saveData = {
+        playerName: state.playerName,
+        avatar: state.avatar,
+        score: state.score,
+        completedLocations: state.completedLocations,
+        xp: state.xp,
+        titleLevel: state.titleLevel,
+        levelStars: state.levelStars,
+        musicEnabled: state.musicEnabled,
+        soundEnabled: state.soundEnabled,
+        ttsAutoplay: state.ttsAutoplay,
+        dyslexiaFont: state.dyslexiaFont
+    };
+    localStorage.setItem('civic_hero_save_v1', JSON.stringify(saveData));
+}
+
+function loadGame() {
+    try {
+        const raw = localStorage.getItem('civic_hero_save_v1');
+        if (!raw) return false;
+        const saveData = JSON.parse(raw);
+        
+        // Restore values
+        state.playerName = saveData.playerName || "Super Kid";
+        state.avatar = saveData.avatar || "sparky";
+        state.score = saveData.score || 0;
+        state.completedLocations = saveData.completedLocations || { park: false, bus: false, mart: false, street: false };
+        state.xp = saveData.xp || 0;
+        state.titleLevel = saveData.titleLevel || 1;
+        state.levelStars = saveData.levelStars || { park: 0, bus: 0, mart: 0, street: 0 };
+        state.musicEnabled = saveData.musicEnabled !== undefined ? saveData.musicEnabled : false;
+        state.soundEnabled = saveData.soundEnabled !== undefined ? saveData.soundEnabled : true;
+        state.ttsAutoplay = saveData.ttsAutoplay !== undefined ? saveData.ttsAutoplay : false;
+        state.dyslexiaFont = saveData.dyslexiaFont !== undefined ? saveData.dyslexiaFont : false;
+        
+        // Apply accessibility toggles instantly
+        document.body.classList.toggle('dyslexia-mode', state.dyslexiaFont);
+        
+        // Sync BGM
+        if (state.musicEnabled) {
+            startBgm();
+        } else {
+            stopBgm();
+        }
+        
+        return true;
+    } catch(err) {
+        console.error("Failed to load save", err);
+        return false;
     }
 }
 
@@ -912,6 +1024,7 @@ btnStartGame.addEventListener('click', () => {
     const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
     document.getElementById('cert-date').textContent = new Date().toLocaleDateString('en-US', dateOptions);
 
+    saveGame(); // Persist initial state
     navigateTo('screen-map');
     playSound('victory');
 });
@@ -1064,6 +1177,16 @@ function loadScenario() {
 
     // Initial Instructions
     updateInstructions(scenario.context);
+
+    // TTS Autoplay Trigger
+    if (state.ttsAutoplay) {
+        setTimeout(() => {
+            const speakBtn = document.getElementById('btn-speak-dialog');
+            if (speakBtn && !speakBtn.classList.contains('speaking')) {
+                speakBtn.click();
+            }
+        }, 500); // Give the transitions 500ms to complete
+    }
 }
 
 function updateInstructions(text) {
@@ -1176,6 +1299,7 @@ function completeActiveLocation() {
 
     // Mark completed
     state.completedLocations[loc] = true;
+    saveGame(); // Auto-save progress!
 
     // 4. Render Level Complete Modal
     const modal = document.getElementById('level-complete-modal');
@@ -1279,43 +1403,22 @@ function spawnTrashItems() {
 
 function initDragAndDrop() {
     const dragItems = document.querySelectorAll('.drag-item');
-    const bins = document.querySelectorAll('.bin');
-    let draggedElement = null;
-
+    
     dragItems.forEach(item => {
-        item.addEventListener('dragstart', (e) => {
-            draggedElement = item;
-            item.classList.add('dragging');
-            playSound('click');
-        });
-
-        item.addEventListener('dragend', () => {
-            item.classList.remove('dragging');
-            draggedElement = null;
-        });
-    });
-
-    bins.forEach(bin => {
-        bin.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            bin.classList.add('drag-over');
-        });
-
-        bin.addEventListener('dragleave', () => {
-            bin.classList.remove('drag-over');
-        });
-
-        bin.addEventListener('drop', (e) => {
-            e.preventDefault();
-            bin.classList.remove('drag-over');
+        makeElementDraggable(item, (cx, cy) => {
+            // Temporarily hide the card to find what is underneath it
+            item.style.display = 'none';
+            const dropTarget = document.elementFromPoint(cx, cy);
+            item.style.display = ''; // restore
             
-            if (draggedElement) {
-                const itemType = draggedElement.getAttribute('data-type');
+            const bin = dropTarget ? dropTarget.closest('.bin') : null;
+            if (bin) {
+                const itemType = item.getAttribute('data-type');
                 const targetBin = bin.getAttribute('data-bin');
                 
                 if (itemType === targetBin) {
                     playSound('success');
-                    draggedElement.remove();
+                    item.remove();
                     dragScore++;
                     state.score += 5;
                     document.getElementById('minigame-score').textContent = dragScore;
@@ -1325,81 +1428,13 @@ function initDragAndDrop() {
                             completeActiveLocation();
                         }, 800);
                     }
+                    return true;
                 } else {
                     playSound('error');
                     state.levelMistakes++;
-                    draggedElement.style.animation = 'none';
-                    setTimeout(() => {
-                        draggedElement.style.animation = 'floating-badge 0.5s ease 2';
-                    }, 10);
                 }
             }
-        });
-    });
-
-    // Mobile pointer gestures
-    dragItems.forEach(item => {
-        item.addEventListener('pointerdown', (e) => {
-            item.setPointerCapture(e.pointerId);
-            draggedElement = item;
-            item.classList.add('dragging');
-            item.style.position = 'absolute';
-            
-            const rect = item.getBoundingClientRect();
-            item.setAttribute('data-offsetX', e.clientX - rect.left);
-            item.setAttribute('data-offsetY', e.clientY - rect.top);
-            playSound('click');
-        });
-
-        item.addEventListener('pointermove', (e) => {
-            if (draggedElement === item) {
-                const offsetX = parseFloat(item.getAttribute('data-offsetX'));
-                const offsetY = parseFloat(item.getAttribute('data-offsetY'));
-                const containerRect = document.getElementById('game-container').getBoundingClientRect();
-                const x = e.clientX - containerRect.left - offsetX;
-                const y = e.clientY - containerRect.top - offsetY;
-                
-                item.style.left = `${x}px`;
-                item.style.top = `${y}px`;
-                item.style.zIndex = 1000;
-            }
-        });
-
-        item.addEventListener('pointerup', (e) => {
-            if (draggedElement === item) {
-                item.releasePointerCapture(e.pointerId);
-                item.classList.remove('dragging');
-                item.style.position = '';
-                item.style.left = '';
-                item.style.top = '';
-                item.style.zIndex = '';
-                draggedElement = null;
-
-                const dropTarget = document.elementFromPoint(e.clientX, e.clientY);
-                const bin = dropTarget ? dropTarget.closest('.bin') : null;
-                
-                if (bin) {
-                    const itemType = item.getAttribute('data-type');
-                    const targetBin = bin.getAttribute('data-bin');
-                    
-                    if (itemType === targetBin) {
-                        playSound('success');
-                        item.remove();
-                        dragScore++;
-                        state.score += 5;
-                        document.getElementById('minigame-score').textContent = dragScore;
-                        
-                        if (dragScore === trashItems.length) {
-                            setTimeout(() => {
-                                completeActiveLocation();
-                            }, 800);
-                        }
-                    } else {
-                        playSound('error');
-                        state.levelMistakes++;
-                    }
-                }
-            }
+            return false;
         });
     });
 }
@@ -1515,4 +1550,99 @@ speakBtn.addEventListener('click', () => {
     };
 
     window.speechSynthesis.speak(utterance);
+});
+
+// --- 15. SETTINGS & ACCESSIBILITY PANEL SYSTEM ---
+const settingsModal = document.getElementById('settings-modal');
+const chkMusic = document.getElementById('chk-setting-music');
+const chkSfx = document.getElementById('chk-setting-sfx');
+const chkAutoplay = document.getElementById('chk-setting-autoplay');
+const chkDyslexia = document.getElementById('chk-setting-dyslexia');
+
+function syncSettingsUI() {
+    chkMusic.checked = state.musicEnabled;
+    chkSfx.checked = state.soundEnabled;
+    chkAutoplay.checked = state.ttsAutoplay;
+    chkDyslexia.checked = state.dyslexiaFont;
+}
+
+function openSettings() {
+    playSound('click');
+    syncSettingsUI();
+    settingsModal.classList.add('active');
+}
+
+document.getElementById('btn-welcome-settings').addEventListener('click', openSettings);
+document.getElementById('btn-map-settings').addEventListener('click', openSettings);
+
+document.getElementById('btn-settings-close').addEventListener('click', () => {
+    playSound('click');
+    settingsModal.classList.remove('active');
+});
+
+// Settings toggles listeners
+chkMusic.addEventListener('change', (e) => {
+    state.musicEnabled = e.target.checked;
+    if (state.musicEnabled) {
+        startBgm();
+    } else {
+        stopBgm();
+    }
+    saveGame();
+});
+
+chkSfx.addEventListener('change', (e) => {
+    state.soundEnabled = e.target.checked;
+    saveGame();
+    if (state.soundEnabled) {
+        playSound('click');
+    }
+});
+
+chkAutoplay.addEventListener('change', (e) => {
+    state.ttsAutoplay = e.target.checked;
+    saveGame();
+    playSound('click');
+});
+
+chkDyslexia.addEventListener('change', (e) => {
+    state.dyslexiaFont = e.target.checked;
+    document.body.classList.toggle('dyslexia-mode', state.dyslexiaFont);
+    saveGame();
+    playSound('click');
+});
+
+// Reset game progress listener
+document.getElementById('btn-settings-reset').addEventListener('click', () => {
+    if (confirm("Are you sure you want to clear all your badges, XP, stars, and restart the game?")) {
+        localStorage.removeItem('civic_hero_save_v1');
+        window.location.reload();
+    }
+});
+
+// --- 16. RESUME GAME SYSTEM ---
+const btnResumeGame = document.getElementById('btn-resume-game');
+btnResumeGame.addEventListener('click', () => {
+    const success = loadGame();
+    if (success) {
+        // Hydrate HUD values
+        document.getElementById('hud-name').textContent = state.playerName;
+        document.getElementById('hud-avatar').src = avatars[state.avatar].image;
+        document.getElementById('cert-name').textContent = state.playerName;
+        document.getElementById('cert-avatar').src = avatars[state.avatar].image;
+        
+        const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('cert-date').textContent = new Date().toLocaleDateString('en-US', dateOptions);
+
+        navigateTo('screen-map');
+        playSound('victory');
+    }
+});
+
+// --- 17. STARTUP SAVE DETECT INITIALIZATION ---
+window.addEventListener('DOMContentLoaded', () => {
+    const hasSave = loadGame();
+    if (hasSave) {
+        btnResumeGame.style.display = 'block';
+    }
 });

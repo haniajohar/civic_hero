@@ -6,22 +6,36 @@ An interactive, educational 3D-styled web game designed for kids (ages 5-11) to 
 
 ## 🌟 Game Features
 
-### 1. 🔒 Arcade Progression & Unlock Gating
+### 1. 💾 Persistent Save System (LocalStorage)
+- Automatic state preservation of player name, selected character card, completed location badges, star high-scores, and XP points.
+- Boot screen displays a pulsing golden **"Resume Adventure"** button if local save data is detected, returning players straight to the map.
+
+### 2. 🎵 Procedural Background Music (BGM)
+- Ambient pentatonic arpeggio music synthesized directly inside the browser using the Web Audio API (sine waves with gentle envelope filters).
+- Toggled on/off from the Settings menu. Lightweight and zero-bandwidth!
+
+### 3. ♿ Accessibility & settings panel
+- **Dyslexia-Friendly Font Toggle**: Overrides typography with high-readability sans-serif text (`system-ui`) and expands spacing to support children with reading challenges.
+- **Autoplay Speech Toggle**: Automatically narrates characters' dialogue using Text-To-Speech as soon as scenarios load.
+- **Sound Control Switches**: Separate toggles for music and sound effects.
+- **Reset Game Trigger**: Clears save data to allow new players to start fresh.
+
+### 4. 🔒 Arcade Progression & Unlock Gating
 - Gated level pathing keeps players engaged on a structured learning journey:
   - **Level 1**: Sunny Park (Starts Unlocked)
   - **Level 2**: School Bus (Locked until Park is completed)
   - **Level 3**: Manner Mart (Locked until Bus is completed)
   - **Level 4**: Neighbor Street (Locked until Mart is completed)
-- Locked levels feature a grayscale overlay, padlocks, and blocked mouse inputs. Unlocking a level triggers a wiggling unlock card animation and a chime!
+- Unlocking a level triggers a card wobble shake and unlock sound cue.
 
-### 2. ⭐ 3-Star Mastery Rating
+### 5. ⭐ 3-Star Mastery Rating
 - Promotes careful decision-making and mastery:
   - **0 mistakes** = ⭐⭐⭐ (3 Stars - Flawless!)
   - **1 mistake** = ⭐⭐ (2 Stars - Great!)
   - **2+ mistakes** = ⭐ (1 Star - Completed!)
 - Kids can replay any completed level to improve their star rating.
 
-### 3. 🎖️ Hero Ranks & XP Progress
+### 6. 🎖️ Hero Ranks & XP Progress
 - Earn Experience Points (XP) for completing levels (e.g. 50 XP for a 3-star finish).
 - Gain global rank titles shown dynamically in the HUD XP progress bar:
   - *0–99 XP*: **Level 1: Civic Cadet**
@@ -29,34 +43,28 @@ An interactive, educational 3D-styled web game designed for kids (ages 5-11) to 
   - *200–299 XP*: **Level 3: Civic Protector**
   - *300+ XP*: **Level 4: Super Citizen** (MAX Level)
 
-### 4. 🎙️ Kid-Friendly Voiceover (Read Aloud)
+### 7. 🎙️ Kid-Friendly Voiceover (Read Aloud)
 - A glowing **Read Aloud** button reads dialogue bubbles using speech synthesis.
-- Pitch is raised to **1.25** and speech rate slowed to **0.85** to sound friendly, high-energy, and easy to hear for children who cannot read fluently yet.
+- Pitch is raised to **1.25** and speech rate slowed to **0.85** to sound friendly, high-energy, and easy to hear.
 
-### 5. ✨ Interactive Sandbox Dilemmas
+### 8. ✨ Interactive Sandbox Puzzles
 Tactile puzzles that move away from boring text buttons:
 - **Sunny Park**: Drag plastic bottles into recycling bins.
 - **School Bus**: Stand up your hero, then slide wobbly Grandpa into the seat.
 - **Manner Mart**: Slide juice boxes back to the fridge, and click correct speech greetings.
 - **Neighbor Street**: Pull and hold door sliders open for neighbors, and dial down boombox noise meters.
 
-### 6. 🎉 Dynamic Celebrations & Feedback
-- Staggered level-completion modals with springy star-popping chimes.
-- Correct actions trigger a **radial star burst animation of 25 golden stars** at the exact drop point, combined with phone vibrations.
-- A **Civic Skills Report Card** in the Trophy Room shows progress bars filling as locations are cleared.
-- Custom print stylesheet formats a beautiful printable diploma once all badges are unlocked.
-
 ---
 
 ## 🚀 How to Run
 1. Open [index.html](file:///C:/Users/ALH/.gemini/antigravity/scratch/civic-hero/index.html) in any modern web browser.
-2. Select your hero avatar (Sparky, Lily, or Leo), type your name, and click **Let's Go!**.
+2. Select your hero avatar (Sparky, Lily, or Leo), type your name, and click **New Game** or **Resume Adventure**.
 3. Complete levels in order, accumulate XP to level up, and unlock your Super Citizen diploma!
 
 ---
 
 ## 📂 File Structure
-- `index.html` - Game structure, HUD components, selection panel, and screen templates.
-- `style.css` - Custom 3D aesthetics, reflections, level locks, wiggling, and star-pop animations.
-- `game.js` - Micro-puzzle scripts, pointer dragging, Web Audio synth, speech synthesis, and level XP progression.
-- `assets/images/` - High-quality 3D cartoon style graphics for backgrounds and avatars.
+- `index.html` - Game structure, HUD components, selection panel, and settings modal templates.
+- `style.css` - Custom 3D aesthetics, reflections, level locks, settings toggles, dyslexia spacing, and animations.
+- `game.js` - Micro-puzzle scripts, pointer dragging, Web Audio synth (BGM and SFX), speech synthesis, settings controllers, and level XP progression.
+- `assets/images/` - Generated 3D cartoon style graphics for backgrounds and avatars.
