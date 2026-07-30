@@ -77,27 +77,53 @@ const scenarios = {
     park: [
         {
             title: "Litter Clean Up!",
-            context: "Help clean the park: Drag the plastic bottle into the recycle bin!",
-            dialog: "Oh no, a plastic bottle on the grass! It can harm birds and makes our beautiful park look messy. Can you drag it into the blue recycle bin?",
+            context: "Help clean the park: Drag all 3 trash items into the blue recycle bin!",
+            dialog: "Oh no, there is litter on the grass! It can harm birds and makes our beautiful park look messy. Can you drag all 3 items (bottle, glass jar, and paper) into the blue recycle bin?",
             setup: function(container) {
                 container.innerHTML = `
                     <div class="sb-bin" id="sb-bin-recycle">
                         <i class="fas fa-trash-restore"></i>
                     </div>
-                    <div class="sb-bottle" id="sb-bottle-item">
+                    <div class="sb-bottle trash-item" id="sb-trash-bottle" style="left: 45px; bottom: 35px; color: #0984e3;">
                         <i class="fas fa-prescription-bottle-alt"></i>
+                    </div>
+                    <div class="sb-bottle trash-item" id="sb-trash-jar" style="left: 115px; bottom: 85px; color: #e17055;">
+                        <i class="fas fa-wine-glass-alt"></i>
+                    </div>
+                    <div class="sb-bottle trash-item" id="sb-trash-paper" style="left: 55px; bottom: 145px; color: #636e72;">
+                        <i class="fas fa-sticky-note"></i>
                     </div>
                 `;
                 
-                const bottle = document.getElementById('sb-bottle-item');
-                makeElementDraggable(bottle, (cx, cy) => {
-                    if (isOverElement(cx, cy, 'sb-bin-recycle')) {
-                        // success!
-                        bottle.style.display = 'none';
-                        triggerSuccess("Super job! Recycling keeps plastic away from nature and lets people make new things out of it. You're a true green hero!");
-                        return true;
+                let cleanedCount = 0;
+                const totalItems = 3;
+                
+                function updateProgress() {
+                    const inst = document.getElementById('sandbox-instructions');
+                    if (inst) {
+                        inst.innerHTML = `<i class="fas fa-hand-pointer"></i> Help clean the park: Drag all 3 trash items to the recycle bin! (${cleanedCount}/${totalItems} Recycled)`;
                     }
-                    return false;
+                }
+                
+                updateProgress();
+                
+                const items = ['sb-trash-bottle', 'sb-trash-jar', 'sb-trash-paper'];
+                items.forEach(id => {
+                    const el = document.getElementById(id);
+                    makeElementDraggable(el, (cx, cy) => {
+                        if (isOverElement(cx, cy, 'sb-bin-recycle')) {
+                            el.style.display = 'none';
+                            cleanedCount++;
+                            playSound('success');
+                            updateProgress();
+                            
+                            if (cleanedCount === totalItems) {
+                                triggerSuccess("Fantastic cleanup! Recycling plastic, glass, and paper protects wildlife and keeps our green spaces clean and beautiful!");
+                            }
+                            return true;
+                        }
+                        return false;
+                    });
                 });
             }
         },
@@ -281,15 +307,16 @@ const scenarios = {
     mart: [
         {
             title: "Return the Item",
-            context: "Drag the misplaced Juice Box from the Toy shelf back to the Drink Fridge!",
-            dialog: "Oh! Someone left this cold juice bottle on the warm toy shelf. It will spoil here. Let's return it to the fridge!",
+            context: "Drag the misplaced Juice Box and Milk Carton from the Toy shelf back to the Cold Fridge!",
+            dialog: "Oh! Someone left this cold juice bottle and milk carton on the warm toy shelf. They will spoil here. Let's return them to the fridge!",
             setup: function(container) {
                 container.innerHTML = `
                     <div class="sb-mart-shelves-wrap">
                         <div class="sb-shop-shelf" id="sb-toy-shelf">
                             <span class="sb-shelf-label">Toys</span>
                             <div class="sb-shelf-items">🧸</div>
-                            <div class="sb-juice-box" id="sb-juice-box-item">🍊</div>
+                            <div class="sb-juice-box" id="sb-juice-box-item" style="bottom: 10px; right: 15px;">🍊</div>
+                            <div class="sb-juice-box" id="sb-milk-carton-item" style="bottom: 10px; right: 55px; background: #ffeaa7;">🥛</div>
                         </div>
                         <div class="sb-juice-fridge" id="sb-drink-fridge">
                             <div class="sb-fridge-glow"></div>
@@ -299,14 +326,34 @@ const scenarios = {
                     </div>
                 `;
                 
-                const juice = document.getElementById('sb-juice-box-item');
-                makeElementDraggable(juice, (cx, cy) => {
-                    if (isOverElement(cx, cy, 'sb-drink-fridge')) {
-                        juice.style.display = 'none';
-                        triggerSuccess("Splendid! Returning items to their proper homes is responsible and helps the store workers keep food fresh!");
-                        return true;
+                let itemsReturned = 0;
+                const totalItems = 2;
+                
+                function updateProgress() {
+                    const inst = document.getElementById('sandbox-instructions');
+                    if (inst) {
+                        inst.innerHTML = `<i class="fas fa-hand-pointer"></i> Drag misplaced items back to the fridge! (${itemsReturned}/${totalItems} Returned)`;
                     }
-                    return false;
+                }
+                updateProgress();
+                
+                const ids = ['sb-juice-box-item', 'sb-milk-carton-item'];
+                ids.forEach(id => {
+                    const el = document.getElementById(id);
+                    makeElementDraggable(el, (cx, cy) => {
+                        if (isOverElement(cx, cy, 'sb-drink-fridge')) {
+                            el.style.display = 'none';
+                            itemsReturned++;
+                            playSound('success');
+                            updateProgress();
+                            
+                            if (itemsReturned === totalItems) {
+                                triggerSuccess("Splendid! Returning cold items to their proper homes is responsible and prevents food waste!");
+                            }
+                            return true;
+                        }
+                        return false;
+                    });
                 });
             }
         },
@@ -722,20 +769,24 @@ function stopBgm() {
 
 // --- 4c. PERSISTENT SAVE SYSTEM (LOCAL STORAGE) ---
 function saveGame() {
-    const saveData = {
-        playerName: state.playerName,
-        avatar: state.avatar,
-        score: state.score,
-        completedLocations: state.completedLocations,
-        xp: state.xp,
-        titleLevel: state.titleLevel,
-        levelStars: state.levelStars,
-        musicEnabled: state.musicEnabled,
-        soundEnabled: state.soundEnabled,
-        ttsAutoplay: state.ttsAutoplay,
-        dyslexiaFont: state.dyslexiaFont
-    };
-    localStorage.setItem('civic_hero_save_v1', JSON.stringify(saveData));
+    try {
+        const saveData = {
+            playerName: state.playerName,
+            avatar: state.avatar,
+            score: state.score,
+            completedLocations: state.completedLocations,
+            xp: state.xp,
+            titleLevel: state.titleLevel,
+            levelStars: state.levelStars,
+            musicEnabled: state.musicEnabled,
+            soundEnabled: state.soundEnabled,
+            ttsAutoplay: state.ttsAutoplay,
+            dyslexiaFont: state.dyslexiaFont
+        };
+        localStorage.setItem('civic_hero_save_v1', JSON.stringify(saveData));
+    } catch(err) {
+        console.warn("LocalStorage saving failed (denied in sandboxed iframe):", err);
+    }
 }
 
 function loadGame() {
