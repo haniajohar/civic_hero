@@ -110,67 +110,83 @@
             <main class="map-layout">
                 <h2 class="section-title">Where would you like to help today?</h2>
                 <div class="map-grid">
-                    <!-- Sunny Park -->
-                    <div class="map-node card-3d" data-location="park" id="node-park">
+                    <!-- Level 1: Sunny Park -->
+                    <div class="map-node card-3d" data-location="level1" id="node-level1">
                         <div class="node-image" style="background-image: url('assets/images/bg_park.png');">
-                            <div class="node-lock-overlay" id="lock-park"><i class="fas fa-lock"></i></div>
+                            <div class="node-lock-overlay" id="lock-level1"><i class="fas fa-lock"></i></div>
                             <div class="node-status-check"><i class="fas fa-check-circle"></i> Done</div>
                         </div>
                         <div class="node-info">
-                            <h4>Sunny Park</h4>
-                            <p>Learn recycling and sharing</p>
-                            <div class="node-stars" id="stars-park">
+                            <h4>Level 1: Sunny Park</h4>
+                            <p>Recycle items scattered in the park</p>
+                            <div class="node-stars" id="stars-level1">
                                 <i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
                             </div>
-                            <span class="node-tag"><i class="fas fa-seedling"></i> Eco & Sharing</span>
+                            <span class="node-tag"><i class="fas fa-recycle"></i> Recycling Only</span>
                         </div>
                     </div>
 
-                    <!-- School Bus -->
-                    <div class="map-node card-3d" data-location="bus" id="node-bus">
+                    <!-- Level 2: School Yard -->
+                    <div class="map-node card-3d" data-location="level2" id="node-level2">
                         <div class="node-image" style="background-image: url('assets/images/bg_bus.png');">
-                            <div class="node-lock-overlay" id="lock-bus"><i class="fas fa-lock"></i></div>
+                            <div class="node-lock-overlay" id="lock-level2"><i class="fas fa-lock"></i></div>
                             <div class="node-status-check"><i class="fas fa-check-circle"></i> Done</div>
                         </div>
                         <div class="node-info">
-                            <h4>School Bus</h4>
-                            <p>Practice bus safety and courtesy</p>
-                            <div class="node-stars" id="stars-bus">
+                            <h4>Level 2: School Yard</h4>
+                            <p>Sort items into Recycle vs. Landfill</p>
+                            <div class="node-stars" id="stars-level2">
                                 <i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
                             </div>
-                            <span class="node-tag"><i class="fas fa-bus"></i> Safety & Respect</span>
+                            <span class="node-tag"><i class="fas fa-trash-alt"></i> Recycle vs. Landfill</span>
                         </div>
                     </div>
 
-                    <!-- Manner Mart -->
-                    <div class="map-node card-3d" data-location="mart" id="node-mart">
+                    <!-- Level 3: Manner Mart -->
+                    <div class="map-node card-3d" data-location="level3" id="node-level3">
                         <div class="node-image" style="background-image: url('assets/images/bg_mart.png');">
-                            <div class="node-lock-overlay" id="lock-mart"><i class="fas fa-lock"></i></div>
+                            <div class="node-lock-overlay" id="lock-level3"><i class="fas fa-lock"></i></div>
                             <div class="node-status-check"><i class="fas fa-check-circle"></i> Done</div>
                         </div>
                         <div class="node-info">
-                            <h4>Manner Mart</h4>
-                            <p>Be polite to workers and helpful</p>
-                            <div class="node-stars" id="stars-mart">
+                            <h4>Level 3: Manner Mart</h4>
+                            <p>Introduce food compost sorting</p>
+                            <div class="node-stars" id="stars-level3">
                                 <i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
                             </div>
-                            <span class="node-tag"><i class="fas fa-shopping-basket"></i> Kindness</span>
+                            <span class="node-tag"><i class="fas fa-leaf"></i> Composting Intro</span>
                         </div>
                     </div>
 
-                    <!-- Neighbor Street -->
-                    <div class="map-node card-3d" data-location="street" id="node-street">
+                    <!-- Level 4: Street Corner -->
+                    <div class="map-node card-3d" data-location="level4" id="node-level4">
                         <div class="node-image" style="background-image: url('assets/images/bg_street.png');">
-                            <div class="node-lock-overlay" id="lock-street"><i class="fas fa-lock"></i></div>
+                            <div class="node-lock-overlay" id="lock-level4"><i class="fas fa-lock"></i></div>
                             <div class="node-status-check"><i class="fas fa-check-circle"></i> Done</div>
                         </div>
                         <div class="node-info">
-                            <h4>Neighbor Street</h4>
-                            <p>Help neighbors and control noise</p>
-                            <div class="node-stars" id="stars-street">
+                            <h4>Level 4: Street Corner</h4>
+                            <p>Sort e-waste before time runs out!</p>
+                            <div class="node-stars" id="stars-level4">
                                 <i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
                             </div>
-                            <span class="node-tag"><i class="fas fa-home"></i> Community Care</span>
+                            <span class="node-tag"><i class="fas fa-bolt"></i> Electronic Waste (45s)</span>
+                        </div>
+                    </div>
+
+                    <!-- Level 5: Windy Beach -->
+                    <div class="map-node card-3d" data-location="level5" id="node-level5">
+                        <div class="node-image" style="background-image: url('assets/images/bg_welcome.png');">
+                            <div class="node-lock-overlay" id="lock-level5"><i class="fas fa-lock"></i></div>
+                            <div class="node-status-check"><i class="fas fa-check-circle"></i> Done</div>
+                        </div>
+                        <div class="node-info">
+                            <h4>Level 5: Windy Beach</h4>
+                            <p>Sort items drifting in the beach wind!</p>
+                            <div class="node-stars" id="stars-level5">
+                                <i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
+                            </div>
+                            <span class="node-tag"><i class="fas fa-wind"></i> Wind Blitz (30s)</span>
                         </div>
                     </div>
                 </div>
@@ -179,43 +195,37 @@
 
         <!-- 3. SCENARIO PLAY SCREEN -->
         <section id="screen-scenario" class="game-screen">
+            <!-- Fullscreen Environment Background -->
             <div id="scenario-bg" class="scenario-background"></div>
-            <div class="scenario-layout">
-                <div class="scenario-header">
-                    <button id="btn-back-to-map" class="btn-back"><i class="fas fa-arrow-left"></i> Back to Map</button>
-                    <div class="scenario-progress">
-                        <span id="scenario-index">Scenario 1 of 2</span>
-                        <div class="progress-bar-wrap">
-                            <div id="scenario-progress-fill" class="progress-bar-fill" style="width: 50%;"></div>
-                        </div>
+            
+            <!-- Top HUD Panel -->
+            <div class="scenario-hud">
+                <button id="btn-back-to-map" class="btn-back"><i class="fas fa-arrow-left"></i> Map</button>
+                <div class="hud-center">
+                    <h3 id="scenario-title">Level 1: Sunny Park</h3>
+                    <div class="hud-timer-wrap" id="hud-timer-container" style="display: none;">
+                        <i class="fas fa-clock"></i> <span id="hud-timer-val">45s</span>
                     </div>
                 </div>
+                <div class="hud-stats">
+                    <span id="scenario-progress-text">Sorted: 0/3</span>
+                    <span id="scenario-mistakes-text"><i class="fas fa-times-circle" style="color: #ff7675;"></i> Mistakes: 0</span>
+                </div>
+            </div>
 
-                <div class="scenario-content-grid">
-                    <!-- Host / Avatar Speaking -->
-                    <div class="scenario-host card-3d">
-                        <img id="scenario-host-img" src="assets/images/avatar_sparky.png" alt="Hero Avatar">
-                        <div class="speech-bubble">
-                            <p id="scenario-dialog">Scenario description loading...</p>
-                        </div>
-                        <button id="btn-speak-dialog" class="btn-secondary-3d btn-speak-dialog">
-                            <i class="fas fa-volume-up"></i> Read Aloud
-                        </button>
-                    </div>
+            <!-- Main Play Field (Full screen) -->
+            <div id="scenario-play-field" class="play-field-container">
+                <!-- Trash items and Bins are injected here dynamically by game.js -->
+            </div>
 
-                    <!-- Play Sandbox Panel -->
-                    <div class="scenario-sandbox-panel card-3d">
-                        <div class="sandbox-header">
-                            <h3 id="scenario-title">Level Challenge</h3>
-                            <p id="scenario-context">Interact with the objects to solve the challenge!</p>
-                        </div>
-                        <div id="scenario-sandbox" class="sandbox-play-area">
-                            <!-- Injected dynamically by game.js -->
-                        </div>
-                        <div id="sandbox-instructions" class="sandbox-instructions-bar">
-                            <!-- Injected dynamically by game.js -->
-                        </div>
-                    </div>
+            <!-- Floating Hero / Helper character at the bottom-left -->
+            <div class="floating-helper" id="floating-helper-card">
+                <div class="helper-avatar-wrap">
+                    <img id="scenario-host-img" src="assets/images/avatar_sparky.png" alt="Hero Avatar">
+                </div>
+                <div class="helper-bubble">
+                    <p id="scenario-dialog">Let's clean up the park!</p>
+                    <button id="btn-speak-dialog" class="btn-speak-dialog-floating" title="Read Aloud"><i class="fas fa-volume-up"></i></button>
                 </div>
             </div>
         </section>
@@ -278,39 +288,48 @@
                         <p class="badges-desc">Complete all levels to unlock every badge!</p>
                         
                         <div class="badges-showcase">
-                            <!-- Eco Warrior -->
+                            <!-- Recycling Rookie -->
                             <div class="badge-item locked" id="badge-park">
+                                <div class="badge-ring">
+                                    <div class="badge-center"><i class="fas fa-recycle"></i></div>
+                                </div>
+                                <h4>Recycling Rookie</h4>
+                                <span class="badge-status-txt">Locked</span>
+                            </div>
+
+                            <!-- Sorting Scout -->
+                            <div class="badge-item locked" id="badge-bus">
+                                <div class="badge-ring">
+                                    <div class="badge-center"><i class="fas fa-trash-alt"></i></div>
+                                </div>
+                                <h4>Sorting Scout</h4>
+                                <span class="badge-status-txt">Locked</span>
+                            </div>
+
+                            <!-- Compost Captain -->
+                            <div class="badge-item locked" id="badge-mart">
                                 <div class="badge-ring">
                                     <div class="badge-center"><i class="fas fa-leaf"></i></div>
                                 </div>
-                                <h4>Eco Warrior</h4>
+                                <h4>Compost Captain</h4>
                                 <span class="badge-status-txt">Locked</span>
                             </div>
 
-                            <!-- Kindness Keeper -->
-                            <div class="badge-item locked" id="badge-bus">
-                                <div class="badge-ring">
-                                    <div class="badge-center"><i class="fas fa-heart"></i></div>
-                                </div>
-                                <h4>Kindness Keeper</h4>
-                                <span class="badge-status-txt">Locked</span>
-                            </div>
-
-                            <!-- Respect Ranger -->
-                            <div class="badge-item locked" id="badge-mart">
-                                <div class="badge-ring">
-                                    <div class="badge-center"><i class="fas fa-smile"></i></div>
-                                </div>
-                                <h4>Respect Ranger</h4>
-                                <span class="badge-status-txt">Locked</span>
-                            </div>
-
-                            <!-- Community Champion -->
+                            <!-- E-Waste Expert -->
                             <div class="badge-item locked" id="badge-street">
                                 <div class="badge-ring">
-                                    <div class="badge-center"><i class="fas fa-users"></i></div>
+                                    <div class="badge-center"><i class="fas fa-bolt"></i></div>
                                 </div>
-                                <h4>Community Hero</h4>
+                                <h4>E-Waste Expert</h4>
+                                <span class="badge-status-txt">Locked</span>
+                            </div>
+
+                            <!-- Eco Hero Supreme -->
+                            <div class="badge-item locked" id="badge-beach">
+                                <div class="badge-ring">
+                                    <div class="badge-center"><i class="fas fa-trophy animate-spin-slow"></i></div>
+                                </div>
+                                <h4>Eco Hero Supreme</h4>
                                 <span class="badge-status-txt">Locked</span>
                             </div>
                         </div>

@@ -20,12 +20,13 @@ An interactive, educational 3D-styled web game designed for kids (ages 5-11) to 
 - **Sound Control Switches**: Separate toggles for music and sound effects.
 - **Reset Game Trigger**: Clears save data to allow new players to start fresh.
 
-### 4. 🔒 Arcade Progression & Unlock Gating
+### 4. 🔒 Progressive Sorting Progression
 - Gated level pathing keeps players engaged on a structured learning journey:
-  - **Level 1**: Sunny Park (Starts Unlocked)
-  - **Level 2**: School Bus (Locked until Park is completed)
-  - **Level 3**: Manner Mart (Locked until Bus is completed)
-  - **Level 4**: Neighbor Street (Locked until Mart is completed)
+  - **Level 1**: Sunny Park (Recycle items scattered on the grass)
+  - **Level 2**: School Yard (Sort items between Recycle & Landfill)
+  - **Level 3**: Manner Mart (Sort food items into Compost, Recycle, & Landfill)
+  - **Level 4**: Street Corner (Sort Electronic Waste + 45s timer dash)
+  - **Level 5**: Windy Beach (Sort all 4 waste streams + 30s timer + Wind physics drift)
 - Unlocking a level triggers a card wobble shake and unlock sound cue.
 
 ### 5. ⭐ 3-Star Mastery Rating
@@ -47,12 +48,13 @@ An interactive, educational 3D-styled web game designed for kids (ages 5-11) to 
 - A glowing **Read Aloud** button reads dialogue bubbles using speech synthesis.
 - Pitch is raised to **1.25** and speech rate slowed to **0.85** to sound friendly, high-energy, and easy to hear.
 
-### 8. ✨ Interactive Sandbox Puzzles
-Tactile puzzles that move away from boring text buttons:
-- **Sunny Park**: Drag plastic bottles into recycling bins.
-- **School Bus**: Stand up your hero, then slide wobbly Grandpa into the seat.
-- **Manner Mart**: Slide juice boxes back to the fridge, and click correct speech greetings.
-- **Neighbor Street**: Pull and hold door sliders open for neighbors, and dial down boombox noise meters.
+### 8. ✨ Immersive Environmental Sorting
+Tactile sorting puzzles integrated directly into the scenic backgrounds:
+- **Level 1: Sunny Park**: Drag plastic bottles into the blue Recycle bin.
+- **Level 2: School Yard**: Sort plastic, metal, diaper, and wrapper items into Recycle or Landfill.
+- **Level 3: Manner Mart**: Introduce organic composting for banana peels and apple cores.
+- **Level 4: Street Corner**: Electronic Dash to sort old keyboards and toxic batteries under a 45-second timer.
+- **Level 5: Windy Beach**: Beach Blitz sorting all 4 bins under a 30-second timer, with light paper/wrapper items drifting realistically in the wind!
 
 ---
 

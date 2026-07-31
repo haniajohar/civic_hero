@@ -8,10 +8,11 @@ const state = {
     avatar: "sparky",
     score: 0,
     completedLocations: {
-        park: false,
-        bus: false,
-        mart: false,
-        street: false
+        level1: false,
+        level2: false,
+        level3: false,
+        level4: false,
+        level5: false
     },
     currentLocation: "",
     currentScenarioIdx: 0,
@@ -23,10 +24,11 @@ const state = {
     xp: 0,
     titleLevel: 1, // 1: Cadet, 2: Helper, 3: Protector, 4: Super Citizen
     levelStars: {
-        park: 0,
-        bus: 0,
-        mart: 0,
-        street: 0
+        level1: 0,
+        level2: 0,
+        level3: 0,
+        level4: 0,
+        level5: 0
     },
     levelMistakes: 0,
     justUnlocked: null, // Tracks if a level was unlocked in the current session for map animation
@@ -46,18 +48,20 @@ const avatars = {
 
 // Location details
 const locations = {
-    park: { name: "Sunny Park", badge: "badge-park", badgeName: "Eco Warrior" },
-    bus: { name: "School Bus", badge: "badge-bus", badgeName: "Kindness Keeper" },
-    mart: { name: "Manner Mart", badge: "badge-mart", badgeName: "Respect Ranger" },
-    street: { name: "Neighbor Street", badge: "badge-street", badgeName: "Community Hero" }
+    level1: { name: "Level 1: Sunny Park", badge: "badge-park", badgeName: "Recycling Rookie" },
+    level2: { name: "Level 2: School Yard", badge: "badge-bus", badgeName: "Sorting Scout" },
+    level3: { name: "Level 3: Manner Mart", badge: "badge-mart", badgeName: "Compost Captain" },
+    level4: { name: "Level 4: Street Corner", badge: "badge-street", badgeName: "E-Waste Expert" },
+    level5: { name: "Level 5: Windy Beach", badge: "badge-beach", badgeName: "Eco Hero Supreme" }
 };
 
 // Level Unlocking Progression Helper
 function isLocationUnlocked(loc) {
-    if (loc === 'park') return true;
-    if (loc === 'bus') return state.completedLocations.park;
-    if (loc === 'mart') return state.completedLocations.bus;
-    if (loc === 'street') return state.completedLocations.mart;
+    if (loc === 'level1') return true;
+    if (loc === 'level2') return state.completedLocations.level1;
+    if (loc === 'level3') return state.completedLocations.level2;
+    if (loc === 'level4') return state.completedLocations.level3;
+    if (loc === 'level5') return state.completedLocations.level4;
     return false;
 }
 
@@ -74,474 +78,96 @@ function getTitleName(level) {
 
 // --- 2. DYNAMIC INTERACTIVE SCENARIOS ---
 const scenarios = {
-    park: [
+    level1: [
         {
-            title: "Litter Clean Up!",
-            context: "Help clean the park: Drag all 3 trash items into the blue recycle bin!",
-            dialog: "Oh no, there is litter on the grass! It can harm birds and makes our beautiful park look messy. Can you drag all 3 items (bottle, glass jar, and paper) into the blue recycle bin?",
-            setup: function(container) {
-                container.innerHTML = `
-                    <div class="sb-bin" id="sb-bin-recycle">
-                        <i class="fas fa-trash-restore"></i>
-                    </div>
-                    <div class="sb-bottle trash-item" id="sb-trash-bottle" style="left: 45px; bottom: 35px; color: #0984e3;">
-                        <i class="fas fa-prescription-bottle-alt"></i>
-                    </div>
-                    <div class="sb-bottle trash-item" id="sb-trash-jar" style="left: 115px; bottom: 85px; color: #e17055;">
-                        <i class="fas fa-wine-glass-alt"></i>
-                    </div>
-                    <div class="sb-bottle trash-item" id="sb-trash-paper" style="left: 55px; bottom: 145px; color: #636e72;">
-                        <i class="fas fa-sticky-note"></i>
-                    </div>
-                `;
-                
-                let cleanedCount = 0;
-                const totalItems = 3;
-                
-                function updateProgress() {
-                    const inst = document.getElementById('sandbox-instructions');
-                    if (inst) {
-                        inst.innerHTML = `<i class="fas fa-hand-pointer"></i> Help clean the park: Drag all 3 trash items to the recycle bin! (${cleanedCount}/${totalItems} Recycled)`;
-                    }
-                }
-                
-                updateProgress();
-                
-                const items = ['sb-trash-bottle', 'sb-trash-jar', 'sb-trash-paper'];
-                items.forEach(id => {
-                    const el = document.getElementById(id);
-                    makeElementDraggable(el, (cx, cy) => {
-                        if (isOverElement(cx, cy, 'sb-bin-recycle')) {
-                            el.style.display = 'none';
-                            cleanedCount++;
-                            playSound('success');
-                            updateProgress();
-                            
-                            if (cleanedCount === totalItems) {
-                                triggerSuccess("Fantastic cleanup! Recycling plastic, glass, and paper protects wildlife and keeps our green spaces clean and beautiful!");
-                            }
-                            return true;
-                        }
-                        return false;
-                    });
-                });
-            }
-        },
-        {
-            title: "Sharing the Swing",
-            context: "Wait in line: Drag your avatar card to the dotted target area behind the waiting child.",
-            dialog: "I really want to swing, but there is already a line! What is the kindest way to share? Let's wait our turn politely.",
-            setup: function(container) {
-                container.innerHTML = `
-                    <div class="sb-swing-frame">
-                        <div class="sb-swing-rope">
-                            <div class="sb-swing-seat"><i class="fas fa-child"></i></div>
-                        </div>
-                    </div>
-                    <div class="sb-queue-child">
-                        <i class="fas fa-smile"></i>
-                    </div>
-                    <div class="sb-queue-target" id="sb-queue-target">
-                        Wait Here!
-                    </div>
-                    <div class="sb-player-avatar-card" id="sb-player-card">
-                        <img src="${avatars[state.avatar].image}" alt="Player">
-                        <span>${state.playerName}</span>
-                    </div>
-                `;
-                
-                const playerCard = document.getElementById('sb-player-card');
-                makeElementDraggable(playerCard, (cx, cy) => {
-                    if (isOverElement(cx, cy, 'sb-queue-target')) {
-                        // success!
-                        playerCard.style.transform = 'scale(1.0)';
-                        triggerSuccess("Splendid! Waiting your turn makes everyone feel welcome. Taking turns is the mark of a super citizen!");
-                        return true;
-                    }
-                    return false;
-                });
-            }
+            title: "Level 1: Sunny Park",
+            context: "Help clean the park: Drag all 3 plastic bottles into the blue Recycle Bin!",
+            dialog: "Welcome to Sunny Park! Oh look, some plastic bottles are left on the grass. Can you help recycle them by dragging them into the blue Recycle bin?",
+            bg: "assets/images/bg_park.png",
+            bins: ["recycle"],
+            items: [
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 20, y: 40, color: "#0984e3" },
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 45, y: 55, color: "#0984e3" },
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 30, y: 70, color: "#0984e3" }
+            ],
+            timeLimit: null
         }
     ],
-    bus: [
+    level2: [
         {
-            title: "Offering a Seat",
-            context: "Free the seat and help Grandpa: 1. Click your character to stand up. 2. Drag Grandpa to the empty seat.",
-            dialog: "The bus is crowded and Grandpa is wobbly standing up with heavy bags. Let's stand up first to offer him our seat!",
-            setup: function(container) {
-                container.innerHTML = `
-                    <div class="sb-wobbly-elder" id="sb-elder">
-                        <i class="fas fa-blind"></i>
-                        <span>Grandpa</span>
-                    </div>
-                    <div class="sb-bus-seats-container">
-                        <div class="sb-bus-seat-unit" id="sb-seat-1">
-                            <span class="sb-seat-label">Seat 1</span>
-                        </div>
-                        <div class="sb-bus-seat-unit player-occupied" id="sb-seat-2">
-                            <div class="sb-sitting-avatar" id="sb-player-sitting" style="background-image: url('${avatars[state.avatar].image}'); background-size: cover;"></div>
-                            <span class="sb-seat-label">Seat 2</span>
-                        </div>
-                    </div>
-                `;
-                
-                const sittingPlayer = document.getElementById('sb-player-sitting');
-                const elder = document.getElementById('sb-elder');
-                const seat2 = document.getElementById('sb-seat-2');
-                let playerStoodUp = false;
-
-                sittingPlayer.addEventListener('click', () => {
-                    if (playerStoodUp) return;
-                    playSound('success');
-                    
-                    // Stand up player
-                    sittingPlayer.style.display = 'none';
-                    seat2.classList.remove('player-occupied');
-                    
-                    // Add stood up player to the side
-                    const stoodUpPlayer = document.createElement('div');
-                    stoodUpPlayer.className = 'sb-player-avatar-card';
-                    stoodUpPlayer.style.position = 'absolute';
-                    stoodUpPlayer.style.bottom = '15px';
-                    stoodUpPlayer.style.right = '20px';
-                    stoodUpPlayer.innerHTML = `
-                        <img src="${avatars[state.avatar].image}">
-                        <span>Standing</span>
-                    `;
-                    container.appendChild(stoodUpPlayer);
-                    
-                    playerStoodUp = true;
-                    elder.classList.add('draggable-now');
-                    updateInstructions("Now drag Grandpa into the empty seat!");
-                });
-
-                // Init elder drag immediately, but guard it!
-                makeElementDraggable(elder, (cx, cy) => {
-                    if (isOverElement(cx, cy, 'sb-seat-2')) {
-                        // seat elder
-                        elder.style.display = 'none';
-                        seat2.innerHTML = `<div class="sb-wobbly-elder" style="position:static; width:70px; height:70px; border-color:#00b894; animation:none;"><i class="fas fa-blind" style="font-size:1.6rem; color:#00b894;"></i></div><span class="sb-seat-label">Seat 2</span>`;
-                        triggerSuccess("Wonderful! Offering your seat to elders shows immense respect and empathy. You made Grandpa very happy!");
-                        return true;
-                    }
-                    return false;
-                }, () => {
-                    if (!playerStoodUp) {
-                        updateInstructions("Free the seat first! Tap your sitting hero!");
-                        return false;
-                    }
-                    return true;
-                });
-            }
-        },
-        {
-            title: "Voice decibel Control",
-            context: "Adjust volume slider left into the green 'Polite/Quiet' zone.",
-            dialog: "Inside the bus, speaking loudly can annoy other passengers who want a peaceful ride. Let's adjust our voice volume!",
-            setup: function(container) {
-                container.innerHTML = `
-                    <div class="sb-whisper-meter-wrap">
-                        <div class="sb-decibel-gauge">
-                            <div class="sb-gauge-needle" id="sb-needle"></div>
-                        </div>
-                        <div class="sb-passenger-reactions">
-                            <div class="sb-reaction-face" id="face-1">😠</div>
-                            <div class="sb-reaction-face" id="face-2">😠</div>
-                        </div>
-                        <div class="sb-slider-control-wrap">
-                            <label><i class="fas fa-volume-high"></i></label>
-                            <input type="range" min="5" max="95" value="85" class="sb-slider-range" id="sb-voice-slider">
-                            <label><i class="fas fa-volume-low"></i></label>
-                        </div>
-                    </div>
-                `;
-                
-                const slider = document.getElementById('sb-voice-slider');
-                const needle = document.getElementById('sb-needle');
-                const face1 = document.getElementById('face-1');
-                const face2 = document.getElementById('face-2');
-                let completed = false;
-
-                function updateVolume() {
-                    if (completed) return;
-                    const val = parseInt(slider.value);
-                    
-                    // Position needle (5% to 95%)
-                    needle.style.left = `${val}%`;
-
-                    // Update faces based on volume
-                    if (val > 45) {
-                        face1.textContent = '😠';
-                        face2.textContent = '😠';
-                        face1.classList.add('annoyed');
-                        face2.classList.add('annoyed');
-                    } else if (val > 25) {
-                        face1.textContent = '😐';
-                        face2.textContent = '😐';
-                        face1.classList.remove('annoyed');
-                        face2.classList.remove('annoyed');
-                    } else {
-                        face1.textContent = '😊';
-                        face2.textContent = '😊';
-                        face1.classList.remove('annoyed');
-                        face2.classList.remove('annoyed');
-                        
-                        // Won!
-                        completed = true;
-                        setTimeout(() => {
-                            triggerSuccess("Exactly! Using a quiet 'indoor voice' in public transit respects the personal space and peace of other passengers. Good job!");
-                        }, 1200);
-                    }
-                }
-
-                slider.addEventListener('input', () => {
-                    playSound('click');
-                    updateVolume();
-                });
-                
-                // Init positioning
-                updateVolume();
-            }
+            title: "Level 2: School Yard",
+            context: "Sort it out: Drag items to the Recycle Bin (Blue) or Landfill Bin (Grey)!",
+            dialog: "Great! Now we are in the school yard, but there is trash here too. Plastic and metal go to Recycle, but wrappers and styrofoam go to Landfill. Let's sort them!",
+            bg: "assets/images/bg_bus.png",
+            bins: ["recycle", "landfill"],
+            items: [
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 15, y: 45, color: "#0984e3" },
+                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 40, y: 65, color: "#0984e3" },
+                { type: "landfill", icon: "fa-cookie", label: "Candy Wrapper", x: 30, y: 35, color: "#ff7675" },
+                { type: "landfill", icon: "fa-baby-carriage", label: "Dirty Diaper", x: 50, y: 50, color: "#b2bec3" },
+                { type: "landfill", icon: "fa-glass-martini-alt", label: "Styrofoam Cup", x: 25, y: 75, color: "#dfe6e9" }
+            ],
+            timeLimit: null
         }
     ],
-    mart: [
+    level3: [
         {
-            title: "Return the Item",
-            context: "Drag the misplaced Juice Box and Milk Carton from the Toy shelf back to the Cold Fridge!",
-            dialog: "Oh! Someone left this cold juice bottle and milk carton on the warm toy shelf. They will spoil here. Let's return them to the fridge!",
-            setup: function(container) {
-                container.innerHTML = `
-                    <div class="sb-mart-shelves-wrap">
-                        <div class="sb-shop-shelf" id="sb-toy-shelf">
-                            <span class="sb-shelf-label">Toys</span>
-                            <div class="sb-shelf-items">🧸</div>
-                            <div class="sb-juice-box" id="sb-juice-box-item" style="bottom: 10px; right: 15px;">🍊</div>
-                            <div class="sb-juice-box" id="sb-milk-carton-item" style="bottom: 10px; right: 55px; background: #ffeaa7;">🥛</div>
-                        </div>
-                        <div class="sb-juice-fridge" id="sb-drink-fridge">
-                            <div class="sb-fridge-glow"></div>
-                            <span class="sb-fridge-label">Cold Fridge</span>
-                            <i class="fas fa-snowflake" style="font-size:2rem;color:#74b9ff"></i>
-                        </div>
-                    </div>
-                `;
-                
-                let itemsReturned = 0;
-                const totalItems = 2;
-                
-                function updateProgress() {
-                    const inst = document.getElementById('sandbox-instructions');
-                    if (inst) {
-                        inst.innerHTML = `<i class="fas fa-hand-pointer"></i> Drag misplaced items back to the fridge! (${itemsReturned}/${totalItems} Returned)`;
-                    }
-                }
-                updateProgress();
-                
-                const ids = ['sb-juice-box-item', 'sb-milk-carton-item'];
-                ids.forEach(id => {
-                    const el = document.getElementById(id);
-                    makeElementDraggable(el, (cx, cy) => {
-                        if (isOverElement(cx, cy, 'sb-drink-fridge')) {
-                            el.style.display = 'none';
-                            itemsReturned++;
-                            playSound('success');
-                            updateProgress();
-                            
-                            if (itemsReturned === totalItems) {
-                                triggerSuccess("Splendid! Returning cold items to their proper homes is responsible and prevents food waste!");
-                            }
-                            return true;
-                        }
-                        return false;
-                    });
-                });
-            }
-        },
-        {
-            title: "Greeting the Cashier",
-            context: "Click the polite green bubble to greet the hard-working cashier!",
-            dialog: "Groceries are scanned! The cashier looks a bit tired after a long day. How should we reply to them?",
-            setup: function(container) {
-                container.innerHTML = `
-                    <div class="sb-greetings-wrap">
-                        <div class="sb-cashier-stand">
-                            <div class="sb-cashier-face">🧑‍💼</div>
-                            <div class="sb-cashier-bubble">
-                                That will be $5, please! Have a great day!
-                            </div>
-                        </div>
-                        <div class="sb-floating-word-bubbles">
-                            <button class="sb-word-bubble" id="b-rude">Hurry up!</button>
-                            <button class="sb-word-bubble correct-bubble" id="b-polite">Thank you, you too!</button>
-                            <button class="sb-word-bubble" id="b-silent">...</button>
-                        </div>
-                    </div>
-                `;
-                
-                const btnPolite = document.getElementById('b-polite');
-                const btnRude = document.getElementById('b-rude');
-                const btnSilent = document.getElementById('b-silent');
-
-                btnPolite.addEventListener('click', () => {
-                    btnPolite.style.transform = 'scale(1.1)';
-                    triggerSuccess("Wonderful! Greeting cashiers and helpers politely with 'Thank you' shows respect and makes their hard day much brighter!");
-                });
-
-                btnRude.addEventListener('click', () => {
-                    playSound('error');
-                    btnRude.style.animation = 'wobbly-legs 0.5s ease';
-                    setTimeout(() => btnRude.style.animation = '', 500);
-                    state.levelMistakes++;
-                });
-
-                btnSilent.addEventListener('click', () => {
-                    playSound('error');
-                    btnSilent.style.animation = 'wobbly-legs 0.5s ease';
-                    setTimeout(() => btnSilent.style.animation = '', 500);
-                    state.levelMistakes++;
-                });
-            }
+            title: "Level 3: Manner Mart",
+            context: "Sort 3 ways: Recycle (Blue), Landfill (Grey), or Compost (Green)!",
+            dialog: "Awesome sorting! Next, at Manner Mart, we have food waste like banana peels and apple cores. These should go to the Green Compost bin to make soil!",
+            bg: "assets/images/bg_mart.png",
+            bins: ["recycle", "landfill", "compost"],
+            items: [
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 15, y: 40, color: "#0984e3" },
+                { type: "landfill", icon: "fa-cookie", label: "Wrapper", x: 30, y: 30, color: "#ff7675" },
+                { type: "compost", icon: "fa-seedling", label: "Apple Core", x: 45, y: 45, color: "#2ecc71" },
+                { type: "compost", icon: "fa-seedling", label: "Banana Peel", x: 20, y: 65, color: "#2ecc71" },
+                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 55, y: 60, color: "#0984e3" },
+                { type: "landfill", icon: "fa-glass-martini-alt", label: "Plastic Bag", x: 35, y: 75, color: "#dfe6e9" }
+            ],
+            timeLimit: null
         }
     ],
-    street: [
+    level4: [
         {
-            title: "Holding the Door",
-            context: "Drag the door slider to 100% and HOLD IT until Mrs. Gable walks inside!",
-            dialog: "Our neighbor Mrs. Gable has her hands full with heavy bags! Let's pull the door handle open and hold it for her!",
-            setup: function(container) {
-                container.innerHTML = `
-                    <div class="sb-street-door-wrap">
-                        <div class="sb-walking-lady" id="sb-neighbor">
-                            <i class="fas fa-blind"></i>
-                            <span>Mrs. Gable</span>
-                        </div>
-                        <div class="sb-apartment-wall">
-                            <div class="sb-door-frame" id="sb-door-frame">
-                                <div class="sb-sliding-door">
-                                    <div class="sb-door-knob"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="sb-door-slider-control">
-                            <span>Open Door:</span>
-                            <input type="range" min="0" max="100" value="0" class="sb-slider-range" id="sb-door-slider">
-                        </div>
-                    </div>
-                `;
-                
-                const slider = document.getElementById('sb-door-slider');
-                const doorFrame = document.getElementById('sb-door-frame');
-                const neighbor = document.getElementById('sb-neighbor');
-                let neighborPosition = -100;
-                let completed = false;
-
-                function tick() {
-                    if (completed) return;
-                    const val = parseInt(slider.value);
-
-                    if (val >= 90) {
-                        // Door is open!
-                        doorFrame.classList.add('open');
-                        neighborPosition += 3.5;
-                        neighbor.style.left = `${neighborPosition}px`;
-                        
-                        if (neighborPosition > 140) {
-                            // Completed!
-                            completed = true;
-                            clearInterval(state.activeTimer);
-                            state.activeTimer = null;
-                            triggerSuccess("Superb! Holding doors for others, especially neighbors with heavy loads, is a cornerstone of community kindness.");
-                        }
-                    } else {
-                        // Door is closed!
-                        doorFrame.classList.remove('open');
-                        // wobble neighbor if hit closed door
-                        if (neighborPosition > 20 && neighborPosition < 80) {
-                            neighborPosition -= 1; // back up a bit
-                            neighbor.style.left = `${neighborPosition}px`;
-                            playSound('error');
-                        }
-                    }
-                }
-
-                // Run simulation interval
-                state.activeTimer = setInterval(tick, 50);
-
-                // Let go resets slider
-                slider.addEventListener('pointerup', () => {
-                    if (completed) return;
-                    slider.value = 0;
-                    doorFrame.classList.remove('open');
-                    
-                    // If neighbor was crossing and we closed the door on them, it's a mistake!
-                    if (neighborPosition > -80) {
-                        state.levelMistakes++;
-                    }
-                });
-                
-                slider.addEventListener('input', () => {
-                    playSound('click');
-                });
-            }
-        },
+            title: "Level 4: Street Corner",
+            context: "Electronic Sorting Dash: Sort all items before the 45-second timer runs out!",
+            dialog: "Oh! There are electronic items on this street corner, like batteries and old phones. They contain toxic chemicals and go to the Yellow E-Waste bin. Work fast!",
+            bg: "assets/images/bg_street.png",
+            bins: ["recycle", "landfill", "compost", "ewaste"],
+            items: [
+                { type: "ewaste", icon: "fa-battery-full", label: "Battery", x: 20, y: 35, color: "#f1c40f" },
+                { type: "ewaste", icon: "fa-mobile-alt", label: "Old Phone", x: 45, y: 45, color: "#f1c40f" },
+                { type: "ewaste", icon: "fa-keyboard", label: "Keyboard", x: 15, y: 70, color: "#f1c40f" },
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 35, y: 30, color: "#0984e3" },
+                { type: "landfill", icon: "fa-cookie", label: "Wrapper", x: 55, y: 40, color: "#ff7675" },
+                { type: "compost", icon: "fa-seedling", label: "Banana Peel", x: 30, y: 55, color: "#2ecc71" },
+                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 50, y: 65, color: "#0984e3" },
+                { type: "landfill", icon: "fa-glass-martini-alt", label: "Styrofoam", x: 40, y: 75, color: "#dfe6e9" }
+            ],
+            timeLimit: 45
+        }
+    ],
+    level5: [
         {
-            title: "Late Night Volume Tune",
-            context: "Turn the Boombox volume slider down to quiet (below 20) so neighbors can sleep!",
-            dialog: "It is 9:00 PM. Blasting loud music late at night makes the neighbor houses wobble! Let's slide the music volume down.",
-            setup: function(container) {
-                container.innerHTML = `
-                    <div class="sb-music-scene-wrap">
-                        <div class="sb-boombox-toy">
-                            <div class="sb-speakers-grill">
-                                <div class="sb-speaker-cone playing" id="spk-1"></div>
-                                <div class="sb-speaker-cone playing" id="spk-2"></div>
-                            </div>
-                            <div class="sb-knob-container">
-                                <input type="range" min="0" max="100" value="80" class="sb-slider-range" id="sb-music-slider">
-                                <span class="sb-knob-label">VOLUME</span>
-                            </div>
-                        </div>
-                        <div class="sb-house-node" id="sb-house">
-                            <div class="sb-house-window glowing" id="wnd-1"><i class="fas fa-moon"></i></div>
-                        </div>
-                    </div>
-                `;
-                
-                const slider = document.getElementById('sb-music-slider');
-                const spk1 = document.getElementById('spk-1');
-                const spk2 = document.getElementById('spk-2');
-                const houseWnd = document.getElementById('wnd-1');
-                let completed = false;
-
-                function updateMusic() {
-                    if (completed) return;
-                    const val = parseInt(slider.value);
-
-                    if (val > 25) {
-                        // Loud!
-                        spk1.classList.add('playing');
-                        spk2.classList.add('playing');
-                        houseWnd.classList.add('glowing');
-                    } else {
-                        // Quiet!
-                        spk1.classList.remove('playing');
-                        spk2.classList.remove('playing');
-                        houseWnd.classList.remove('glowing');
-                        
-                        completed = true;
-                        setTimeout(() => {
-                            triggerSuccess("Spot on! Keeping the volume low and indoors at night respects your neighbors' rights to rest and sleep peacefully.");
-                        }, 1200);
-                    }
-                }
-
-                slider.addEventListener('input', () => {
-                    playSound('click');
-                    updateMusic();
-                });
-                
-                updateMusic();
-            }
+            title: "Level 5: Windy Beach",
+            context: "Windy Beach Blitz: 30-Second Limit + Floating items drifting in the sea wind!",
+            dialog: "The final challenge! A windy beach. Some trash items are light (like plastic bags and papers) and will float around in the wind. Sort all 10 items in 30 seconds!",
+            bg: "assets/images/bg_welcome.png",
+            bins: ["recycle", "landfill", "compost", "ewaste"],
+            items: [
+                { type: "ewaste", icon: "fa-battery-full", label: "Battery", x: 15, y: 40, color: "#f1c40f" },
+                { type: "ewaste", icon: "fa-mobile-alt", label: "Old Phone", x: 55, y: 30, color: "#f1c40f" },
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 30, y: 35, color: "#0984e3" },
+                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 45, y: 50, color: "#0984e3" },
+                { type: "landfill", icon: "fa-cookie", label: "Wrapper", x: 25, y: 65, color: "#ff7675", windDrift: true },
+                { type: "landfill", icon: "fa-glass-martini-alt", label: "Plastic Bag", x: 60, y: 60, color: "#dfe6e9", windDrift: true },
+                { type: "compost", icon: "fa-seedling", label: "Banana Peel", x: 20, y: 75, color: "#2ecc71" },
+                { type: "compost", icon: "fa-seedling", label: "Apple Core", x: 40, y: 70, color: "#2ecc71" },
+                { type: "landfill", icon: "fa-sticky-note", label: "Paper Cup", x: 50, y: 75, color: "#b2bec3", windDrift: true },
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 10, y: 60, color: "#0984e3" }
+            ],
+            timeLimit: 30
         }
     ]
 };
@@ -816,10 +442,10 @@ function loadGame() {
         state.playerName = saveData.playerName || "Super Kid";
         state.avatar = saveData.avatar || "sparky";
         state.score = saveData.score || 0;
-        state.completedLocations = saveData.completedLocations || { park: false, bus: false, mart: false, street: false };
+        state.completedLocations = saveData.completedLocations || { level1: false, level2: false, level3: false, level4: false, level5: false };
         state.xp = saveData.xp || 0;
         state.titleLevel = saveData.titleLevel || 1;
-        state.levelStars = saveData.levelStars || { park: 0, bus: 0, mart: 0, street: 0 };
+        state.levelStars = saveData.levelStars || { level1: 0, level2: 0, level3: 0, level4: 0, level5: 0 };
         state.musicEnabled = saveData.musicEnabled !== undefined ? saveData.musicEnabled : false;
         state.soundEnabled = saveData.soundEnabled !== undefined ? saveData.soundEnabled : true;
         state.ttsAutoplay = saveData.ttsAutoplay !== undefined ? saveData.ttsAutoplay : false;
@@ -1215,6 +841,8 @@ function startScenario() {
     loadScenario();
 }
 
+let windIntervalId = null;
+
 function loadScenario() {
     const locScenarios = scenarios[state.currentLocation];
     const scenario = locScenarios[state.currentScenarioIdx];
@@ -1224,24 +852,196 @@ function loadScenario() {
         clearInterval(state.activeTimer);
         state.activeTimer = null;
     }
+    if (windIntervalId) {
+        clearInterval(windIntervalId);
+        windIntervalId = null;
+    }
 
     // Set Background Scene
-    const bgUrl = `assets/images/bg_${state.currentLocation}.png`;
-    document.getElementById('scenario-bg').style.backgroundImage = `url('${bgUrl}')`;
-
-    // Set HUD Progress
-    document.getElementById('scenario-index').textContent = `Task ${state.currentScenarioIdx + 1} of ${locScenarios.length}`;
-    const fillPercent = ((state.currentScenarioIdx) / locScenarios.length) * 100;
-    document.getElementById('scenario-progress-fill').style.width = `${fillPercent}%`;
+    document.getElementById('scenario-bg').style.backgroundImage = `url('${scenario.bg}')`;
 
     // Host dialogue details
     document.getElementById('scenario-host-img').src = avatars[state.avatar].image;
     document.getElementById('scenario-title').textContent = scenario.title;
     document.getElementById('scenario-dialog').textContent = scenario.dialog;
 
-    // Load Sandbox Play
-    const sandbox = document.getElementById('scenario-sandbox');
-    scenario.setup(sandbox);
+    // Load Sandbox Play (clear and inject Bins & Trash items directly into play field)
+    const playField = document.getElementById('scenario-play-field');
+    playField.innerHTML = ''; // Clear prior elements
+
+    // 1. Render Bins Container at bottom right
+    const binContainer = document.createElement('div');
+    binContainer.className = 'sb-bin-container';
+    scenario.bins.forEach(binType => {
+        const binBox = document.createElement('div');
+        binBox.className = `sb-bin-box bin-${binType}`;
+        binBox.id = `bin-${binType}`;
+        
+        let binIcon = 'fa-recycle';
+        let binLabel = 'Recycle';
+        if (binType === 'landfill') {
+            binIcon = 'fa-trash-alt';
+            binLabel = 'Landfill';
+        } else if (binType === 'compost') {
+            binIcon = 'fa-leaf';
+            binLabel = 'Compost';
+        } else if (binType === 'ewaste') {
+            binIcon = 'fa-bolt';
+            binLabel = 'E-Waste';
+        }
+        
+        binBox.innerHTML = `
+            <span>${binLabel}</span>
+            <i class="fas ${binIcon}"></i>
+        `;
+        binContainer.appendChild(binBox);
+    });
+    playField.appendChild(binContainer);
+
+    // 2. Render Trash Items
+    let cleanedCount = 0;
+    const totalItems = scenario.items.length;
+    
+    // Set initial HUD text
+    document.getElementById('scenario-progress-text').textContent = `Sorted: ${cleanedCount}/${totalItems}`;
+    document.getElementById('scenario-mistakes-text').innerHTML = `<i class="fas fa-times-circle" style="color: #ff7675;"></i> Mistakes: ${state.levelMistakes}`;
+    
+    scenario.items.forEach((item, index) => {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'trash-item';
+        itemEl.id = `trash-item-${index}`;
+        itemEl.style.left = `${item.x}%`;
+        itemEl.style.top = `${item.y}%`;
+        itemEl.style.color = item.color;
+        itemEl.innerHTML = `<i class="fas ${item.icon}"></i>`;
+        
+        // If it is a wind drift item, tag it
+        if (item.windDrift) {
+            itemEl.classList.add('wind-drift');
+            itemEl.dataset.vx = ((Math.random() * 0.4 + 0.2) * (Math.random() > 0.5 ? 1 : -1)).toString();
+            itemEl.dataset.vy = ((Math.random() * 0.4 + 0.2) * (Math.random() > 0.5 ? 1 : -1)).toString();
+        }
+        
+        playField.appendChild(itemEl);
+        
+        // Set up dragging
+        makeElementDraggable(itemEl, (cx, cy) => {
+            // Find if dropped over correct bin
+            const targetBinId = `bin-${item.type}`;
+            if (isOverElement(cx, cy, targetBinId)) {
+                itemEl.remove();
+                cleanedCount++;
+                playSound('success');
+                
+                document.getElementById('scenario-progress-text').textContent = `Sorted: ${cleanedCount}/${totalItems}`;
+                
+                if (cleanedCount === totalItems) {
+                    // Clear timer
+                    if (state.activeTimer) {
+                        clearInterval(state.activeTimer);
+                        state.activeTimer = null;
+                    }
+                    // Stop wind loop
+                    if (windIntervalId) {
+                        clearInterval(windIntervalId);
+                        windIntervalId = null;
+                    }
+                    
+                    // Star calculation
+                    let stars = 3;
+                    if (state.levelMistakes >= 2) stars = 1;
+                    else if (state.levelMistakes === 1) stars = 2;
+                    
+                    const starText = "⭐".repeat(stars);
+                    triggerSuccess(`Incredible cleanup! You successfully sorted all items into their correct bins and earned ${stars} stars: ${starText}!`);
+                }
+                return true;
+            } else {
+                // Check if dropped on a WRONG bin
+                let droppedOnWrong = false;
+                scenario.bins.forEach(otherBin => {
+                    if (otherBin !== item.type && isOverElement(cx, cy, `bin-${otherBin}`)) {
+                        droppedOnWrong = true;
+                    }
+                });
+                
+                if (droppedOnWrong) {
+                    playSound('error');
+                    state.levelMistakes++;
+                    document.getElementById('scenario-mistakes-text').innerHTML = `<i class="fas fa-times-circle" style="color: #ff7675;"></i> Mistakes: ${state.levelMistakes}`;
+                    
+                    let binName = item.type === 'recycle' ? 'Recycle' : (item.type === 'landfill' ? 'Landfill' : (item.type === 'compost' ? 'Compost' : 'E-Waste'));
+                    document.getElementById('scenario-dialog').textContent = `Oops! That ${item.label} belongs in the ${binName} bin! Try dragging it there.`;
+                    if (state.ttsAutoplay) {
+                        document.getElementById('btn-speak-dialog').click();
+                    }
+                }
+                return false;
+            }
+        });
+    });
+
+    // 3. Setup Wind Physics loop if there are drifting items
+    if (scenario.items.some(item => item.windDrift)) {
+        windIntervalId = setInterval(() => {
+            const driftItems = document.querySelectorAll('.trash-item.wind-drift');
+            driftItems.forEach(itemEl => {
+                if (itemEl.classList.contains('dragging')) return;
+                
+                let left = parseFloat(itemEl.style.left);
+                let top = parseFloat(itemEl.style.top);
+                
+                let vx = parseFloat(itemEl.dataset.vx);
+                let vy = parseFloat(itemEl.dataset.vy);
+                
+                left += vx;
+                top += vy;
+                
+                // Bounce off boundaries
+                if (left < 5 || left > 85) {
+                    vx = -vx;
+                    itemEl.dataset.vx = vx.toString();
+                }
+                if (top < 15 || top > 65) {
+                    vy = -vy;
+                    itemEl.dataset.vy = vy.toString();
+                }
+                
+                itemEl.style.left = `${left}%`;
+                itemEl.style.top = `${top}%`;
+            });
+        }, 30);
+    }
+
+    // 4. Timer Dash Clock
+    const timerContainer = document.getElementById('hud-timer-container');
+    if (scenario.timeLimit) {
+        timerContainer.style.display = 'flex';
+        let timeLeft = scenario.timeLimit;
+        document.getElementById('hud-timer-val').textContent = `${timeLeft}s`;
+        
+        state.activeTimer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('hud-timer-val').textContent = `${timeLeft}s`;
+            
+            if (timeLeft <= 5) {
+                playSound('click');
+            }
+            
+            if (timeLeft <= 0) {
+                clearInterval(state.activeTimer);
+                state.activeTimer = null;
+                if (windIntervalId) {
+                    clearInterval(windIntervalId);
+                    windIntervalId = null;
+                }
+                playSound('error');
+                triggerTimesUpModal();
+            }
+        }, 1000);
+    } else {
+        timerContainer.style.display = 'none';
+    }
 
     // Initial Instructions
     updateInstructions(scenario.context);
@@ -1253,12 +1053,44 @@ function loadScenario() {
             if (speakBtn && !speakBtn.classList.contains('speaking')) {
                 speakBtn.click();
             }
-        }, 500); // Give the transitions 500ms to complete
+        }, 500);
     }
 }
 
+function triggerTimesUpModal() {
+    const modal = document.getElementById('feedback-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalExplanation = document.getElementById('modal-explanation');
+    const modalPoints = document.getElementById('modal-points-wrap');
+    const modalIconBg = document.getElementById('modal-icon-bg');
+    const modalIcon = document.getElementById('modal-icon');
+
+    modalIconBg.className = 'modal-icon-bg failure';
+    modalIcon.className = 'fas fa-hourglass-end';
+    modalTitle.textContent = "Time's Up!";
+    modalExplanation.textContent = "Oh no, the time ran out! Don't worry, you can always try again to help clean up the town!";
+    modalPoints.style.display = "none";
+
+    modal.classList.add('active');
+
+    const nextBtn = document.getElementById('btn-modal-next');
+    const newNextBtn = nextBtn.cloneNode(true);
+    nextBtn.parentNode.replaceChild(newNextBtn, nextBtn);
+    
+    newNextBtn.innerHTML = `<span>Try Again</span> <i class="fas fa-redo"></i>`;
+    
+    newNextBtn.addEventListener('click', () => {
+        modal.classList.remove('active');
+        playSound('click');
+        loadScenario();
+    });
+}
+
 function updateInstructions(text) {
-    document.getElementById('sandbox-instructions').innerHTML = `<i class="fas fa-hand-pointer animated-star"></i> ${text}`;
+    const instBar = document.getElementById('sandbox-instructions');
+    if (instBar) {
+        instBar.innerHTML = `<i class="fas fa-hand-pointer animated-star"></i> ${text}`;
+    }
 }
 
 function triggerSuccess(explanation) {
@@ -1289,6 +1121,8 @@ function triggerSuccess(explanation) {
     const newNextBtn = nextBtn.cloneNode(true);
     nextBtn.parentNode.replaceChild(newNextBtn, nextBtn);
     
+    newNextBtn.innerHTML = `<span>Continue</span> <i class="fas fa-arrow-right"></i>`;
+    
     newNextBtn.addEventListener('click', () => {
         modal.classList.remove('active');
         playSound('click');
@@ -1300,13 +1134,7 @@ function triggerSuccess(explanation) {
         if (state.currentScenarioIdx < locScenarios.length) {
             loadScenario();
         } else {
-            // Completed scenarios!
-            // If it is the Park, trigger the Sorter Mini-game as a bonus before completing
-            if (state.currentLocation === 'park' && !state.completedLocations.park) {
-                startRecyclingMiniGame();
-            } else {
-                completeActiveLocation();
-            }
+            completeActiveLocation();
         }
     });
 }
@@ -1337,9 +1165,10 @@ function completeActiveLocation() {
         state.xp += awardedXp;
         
         // Track unlocks for map unlock shake animations
-        if (loc === 'park') state.justUnlocked = 'bus';
-        else if (loc === 'bus') state.justUnlocked = 'mart';
-        else if (loc === 'mart') state.justUnlocked = 'street';
+        if (loc === 'level1') state.justUnlocked = 'level2';
+        else if (loc === 'level2') state.justUnlocked = 'level3';
+        else if (loc === 'level3') state.justUnlocked = 'level4';
+        else if (loc === 'level4') state.justUnlocked = 'level5';
     } else {
         // Replaying
         if (earnedStars > previousStars) {
@@ -1519,23 +1348,25 @@ function renderTrophyRoom() {
         const isDone = state.completedLocations[loc];
         const badgeEl = document.getElementById(locations[loc].badge);
         
-        if (isDone) {
-            badgeEl.classList.remove('locked');
-            badgeEl.querySelector('.badge-status-txt').textContent = "Earned!";
-            badgeEl.querySelector('.badge-status-txt').style.backgroundColor = "#d4edda";
-            badgeEl.querySelector('.badge-status-txt').style.color = "#155724";
-        } else {
-            badgeEl.classList.add('locked');
-            badgeEl.querySelector('.badge-status-txt').textContent = "Locked";
-            badgeEl.querySelector('.badge-status-txt').style.backgroundColor = "#e2e8f0";
-            badgeEl.querySelector('.badge-status-txt').style.color = "#64748b";
+        if (badgeEl) {
+            if (isDone) {
+                badgeEl.classList.remove('locked');
+                badgeEl.querySelector('.badge-status-txt').textContent = "Earned!";
+                badgeEl.querySelector('.badge-status-txt').style.backgroundColor = "#d4edda";
+                badgeEl.querySelector('.badge-status-txt').style.color = "#155724";
+            } else {
+                badgeEl.classList.add('locked');
+                badgeEl.querySelector('.badge-status-txt').textContent = "Locked";
+                badgeEl.querySelector('.badge-status-txt').style.backgroundColor = "#e2e8f0";
+                badgeEl.querySelector('.badge-status-txt').style.color = "#64748b";
+            }
         }
     });
 
     // 2. Render Skill Dashboard percentages
-    const kindnessPercent = (state.completedLocations.bus ? 50 : 0) + (state.completedLocations.mart ? 50 : 0);
-    const ecoPercent = state.completedLocations.park ? 100 : 0;
-    const communityPercent = state.completedLocations.street ? 100 : 0;
+    const kindnessPercent = (state.completedLocations.level2 ? 50 : 0) + (state.completedLocations.level3 ? 50 : 0);
+    const ecoPercent = (state.completedLocations.level1 ? 50 : 0) + (state.completedLocations.level5 ? 50 : 0);
+    const communityPercent = state.completedLocations.level4 ? 100 : 0;
 
     document.getElementById('meter-kindness').style.width = `${kindnessPercent}%`;
     document.getElementById('txt-meter-kindness').textContent = `${kindnessPercent}%`;
