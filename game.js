@@ -578,6 +578,14 @@ function makeElementDraggable(el, onDropCheck, canDragPredicate) {
         
         active = true;
         el.classList.add('dragging');
+        
+        // Capture pointer events on this element to prevent scroll-hijacking and guarantee smooth dragging
+        try {
+            el.setPointerCapture(e.pointerId);
+        } catch (err) {
+            console.warn("Failed to set pointer capture:", err);
+        }
+        
         initialX = e.clientX - xOffset;
         initialY = e.clientY - yOffset;
         playSound('click');
@@ -592,20 +600,29 @@ function makeElementDraggable(el, onDropCheck, canDragPredicate) {
         active = false;
         el.classList.remove('dragging');
         
+        // Release pointer capture
+        try {
+            el.releasePointerCapture(e.pointerId);
+        } catch (err) {
+            // ignore
+        }
+        
         // Remove tracking listeners
         document.removeEventListener('pointermove', drag);
         document.removeEventListener('pointerup', dragEnd);
         
-        // Calculate center of the element relative to screen
+        // Use both pointer coordinates and card bounding box center for double-safeguard detection
         const rect = el.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
+        const elementCx = rect.left + rect.width / 2;
+        const elementCy = rect.top + rect.height / 2;
+        const pointerCx = e.clientX;
+        const pointerCy = e.clientY;
         
-        const isSuccess = onDropCheck(cx, cy, el);
+        const isSuccess = onDropCheck(pointerCx, pointerCy, el) || onDropCheck(elementCx, elementCy, el);
         
         if (isSuccess) {
             // Trigger radial star burst and phone haptic vibration
-            spawnDropBurst(cx, cy);
+            spawnDropBurst(pointerCx, pointerCy);
             if (navigator.vibrate) navigator.vibrate(50);
         } else {
             // Snap back
