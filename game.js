@@ -93,9 +93,9 @@ const scenarios = {
             bg: "assets/images/bg_park.png",
             bins: ["recycle"],
             items: [
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 20, y: 40, color: "#0984e3" },
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 45, y: 55, color: "#0984e3" },
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 30, y: 70, color: "#0984e3" }
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 25, y: 25, color: "#0984e3" },
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 45, y: 35, color: "#0984e3" },
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 65, y: 30, color: "#0984e3" }
             ],
             timeLimit: null
         }
@@ -108,11 +108,11 @@ const scenarios = {
             bg: "assets/images/bg_bus.png",
             bins: ["recycle", "landfill"],
             items: [
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 15, y: 45, color: "#0984e3" },
-                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 40, y: 65, color: "#0984e3" },
-                { type: "landfill", icon: "fa-cookie", label: "Candy Wrapper", x: 30, y: 35, color: "#ff7675" },
-                { type: "landfill", icon: "fa-baby-carriage", label: "Dirty Diaper", x: 50, y: 50, color: "#b2bec3" },
-                { type: "landfill", icon: "fa-glass-martini-alt", label: "Styrofoam Cup", x: 25, y: 75, color: "#dfe6e9" }
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 20, y: 25, color: "#0984e3" },
+                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 40, y: 35, color: "#0984e3" },
+                { type: "landfill", icon: "fa-cookie", label: "Candy Wrapper", x: 60, y: 20, color: "#ff7675" },
+                { type: "landfill", icon: "fa-baby-carriage", label: "Dirty Diaper", x: 30, y: 45, color: "#b2bec3" },
+                { type: "landfill", icon: "fa-glass-martini-alt", label: "Styrofoam Cup", x: 55, y: 48, color: "#dfe6e9" }
             ],
             timeLimit: null
         }
@@ -125,12 +125,12 @@ const scenarios = {
             bg: "assets/images/bg_mart.png",
             bins: ["recycle", "landfill", "compost"],
             items: [
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 15, y: 40, color: "#0984e3" },
-                { type: "landfill", icon: "fa-cookie", label: "Wrapper", x: 30, y: 30, color: "#ff7675" },
-                { type: "compost", icon: "fa-seedling", label: "Apple Core", x: 45, y: 45, color: "#2ecc71" },
-                { type: "compost", icon: "fa-seedling", label: "Banana Peel", x: 20, y: 65, color: "#2ecc71" },
-                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 55, y: 60, color: "#0984e3" },
-                { type: "landfill", icon: "fa-glass-martini-alt", label: "Plastic Bag", x: 35, y: 75, color: "#dfe6e9" }
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 25, y: 20, color: "#0984e3" },
+                { type: "landfill", icon: "fa-cookie", label: "Wrapper", x: 50, y: 25, color: "#ff7675" },
+                { type: "compost", icon: "fa-seedling", label: "Apple Core", x: 35, y: 35, color: "#2ecc71" },
+                { type: "compost", icon: "fa-seedling", label: "Banana Peel", x: 65, y: 30, color: "#2ecc71" },
+                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 45, y: 48, color: "#0984e3" },
+                { type: "landfill", icon: "fa-glass-martini-alt", label: "Plastic Bag", x: 20, y: 40, color: "#dfe6e9" }
             ],
             timeLimit: null
         }
@@ -143,14 +143,14 @@ const scenarios = {
             bg: "assets/images/bg_street.png",
             bins: ["recycle", "landfill", "compost", "ewaste"],
             items: [
-                { type: "ewaste", icon: "fa-battery-full", label: "Battery", x: 20, y: 35, color: "#f1c40f" },
-                { type: "ewaste", icon: "fa-mobile-alt", label: "Old Phone", x: 45, y: 45, color: "#f1c40f" },
-                { type: "ewaste", icon: "fa-keyboard", label: "Keyboard", x: 15, y: 70, color: "#f1c40f" },
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 35, y: 30, color: "#0984e3" },
-                { type: "landfill", icon: "fa-cookie", label: "Wrapper", x: 55, y: 40, color: "#ff7675" },
-                { type: "compost", icon: "fa-seedling", label: "Banana Peel", x: 30, y: 55, color: "#2ecc71" },
-                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 50, y: 65, color: "#0984e3" },
-                { type: "landfill", icon: "fa-glass-martini-alt", label: "Styrofoam", x: 40, y: 75, color: "#dfe6e9" }
+                { type: "ewaste", icon: "fa-battery-full", label: "Battery", x: 20, y: 20, color: "#f1c40f" },
+                { type: "ewaste", icon: "fa-mobile-alt", label: "Old Phone", x: 45, y: 25, color: "#f1c40f" },
+                { type: "ewaste", icon: "fa-keyboard", label: "Keyboard", x: 70, y: 22, color: "#f1c40f" },
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 30, y: 38, color: "#0984e3" },
+                { type: "landfill", icon: "fa-cookie", label: "Wrapper", x: 55, y: 35, color: "#ff7675" },
+                { type: "compost", icon: "fa-seedling", label: "Banana Peel", x: 25, y: 48, color: "#2ecc71" },
+                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 50, y: 45, color: "#0984e3" },
+                { type: "landfill", icon: "fa-glass-martini-alt", label: "Styrofoam", x: 65, y: 50, color: "#dfe6e9" }
             ],
             timeLimit: 45
         }
@@ -163,16 +163,16 @@ const scenarios = {
             bg: "assets/images/bg_welcome.png",
             bins: ["recycle", "landfill", "compost", "ewaste"],
             items: [
-                { type: "ewaste", icon: "fa-battery-full", label: "Battery", x: 15, y: 40, color: "#f1c40f" },
-                { type: "ewaste", icon: "fa-mobile-alt", label: "Old Phone", x: 55, y: 30, color: "#f1c40f" },
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 30, y: 35, color: "#0984e3" },
-                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 45, y: 50, color: "#0984e3" },
-                { type: "landfill", icon: "fa-cookie", label: "Wrapper", x: 25, y: 65, color: "#ff7675", windDrift: true },
-                { type: "landfill", icon: "fa-glass-martini-alt", label: "Plastic Bag", x: 60, y: 60, color: "#dfe6e9", windDrift: true },
-                { type: "compost", icon: "fa-seedling", label: "Banana Peel", x: 20, y: 75, color: "#2ecc71" },
-                { type: "compost", icon: "fa-seedling", label: "Apple Core", x: 40, y: 70, color: "#2ecc71" },
-                { type: "landfill", icon: "fa-sticky-note", label: "Paper Cup", x: 50, y: 75, color: "#b2bec3", windDrift: true },
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 10, y: 60, color: "#0984e3" }
+                { type: "ewaste", icon: "fa-battery-full", label: "Battery", x: 20, y: 22, color: "#f1c40f" },
+                { type: "ewaste", icon: "fa-mobile-alt", label: "Old Phone", x: 50, y: 20, color: "#f1c40f" },
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 70, y: 25, color: "#0984e3" },
+                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 30, y: 35, color: "#0984e3" },
+                { type: "landfill", icon: "fa-cookie", label: "Wrapper", x: 60, y: 32, color: "#ff7675", windDrift: true },
+                { type: "landfill", icon: "fa-glass-martini-alt", label: "Plastic Bag", x: 40, y: 45, color: "#dfe6e9", windDrift: true },
+                { type: "compost", icon: "fa-seedling", label: "Banana Peel", x: 25, y: 48, color: "#2ecc71" },
+                { type: "compost", icon: "fa-seedling", label: "Apple Core", x: 55, y: 48, color: "#2ecc71" },
+                { type: "landfill", icon: "fa-sticky-note", label: "Paper Cup", x: 65, y: 40, color: "#b2bec3", windDrift: true },
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 45, y: 53, color: "#0984e3" }
             ],
             timeLimit: 30
         }

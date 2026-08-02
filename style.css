@@ -240,7 +240,7 @@ body {
 /* ==========================================================================
    1. SCREEN: WELCOME / AVATAR SELECT
    ========================================================================== */
-#screen-welcome {
+#screen-welcome, #screen-helper-select {
     background-size: cover;
     background-position: center;
     background-image: url('assets/images/bg_welcome.png');
@@ -523,7 +523,7 @@ body {
 
 .map-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 20px;
 }
 
@@ -618,6 +618,7 @@ body {
    ========================================================================== */
 #screen-scenario {
     padding: 0;
+    overflow: hidden;
 }
 
 .scenario-background {
@@ -2609,7 +2610,7 @@ body.dyslexia-mode * {
 .btn-settings-toggle.top-right {
     position: absolute;
     top: 20px;
-    right: 20px;
+    right: 80px;
     z-index: 10;
 }
 
@@ -2812,7 +2813,7 @@ input:checked + .switch-slider:before {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 25px;
+    padding: 0 85px 0 25px;
     z-index: 1001;
 }
 
@@ -3061,6 +3062,143 @@ input:checked + .switch-slider:before {
     100% {
         transform: translateY(0) scale(1);
         opacity: 1;
+    }
+}
+
+/* ==========================================================================
+   RESPONSIVENESS MEDIA QUERIES
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    .map-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+    
+    .player-hud {
+        gap: 15px;
+    }
+}
+
+@media (max-width: 768px) {
+    .game-header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px;
+        border-radius: 24px;
+        align-items: stretch;
+    }
+
+    .player-hud {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        text-align: center;
+    }
+    
+    .hud-profile {
+        flex-direction: column;
+    }
+
+    .hud-stats {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .hud-actions {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .map-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .avatar-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .helper-select-container .avatar-grid {
+        grid-template-columns: 1fr;
+        max-width: 250px;
+    }
+
+    .scenario-hud {
+        height: auto;
+        flex-direction: column;
+        padding: 10px 65px 10px 15px;
+        gap: 8px;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+    }
+
+    .hud-stats {
+        font-size: 0.95rem;
+        gap: 10px;
+    }
+    
+    .floating-helper {
+        bottom: 10px;
+        left: 10px;
+        gap: 10px;
+    }
+    
+    .helper-avatar-wrap {
+        width: 70px;
+        height: 70px;
+    }
+    
+    .helper-bubble {
+        max-width: 200px;
+        padding: 8px 12px;
+    }
+
+    .helper-bubble p {
+        font-size: 0.85rem;
+    }
+    
+    .sb-bin-container {
+        bottom: 10px;
+        right: 10px;
+        gap: 10px;
+    }
+
+    .sb-bin-box {
+        width: 70px;
+        height: 95px;
+        padding: 8px 4px;
+    }
+
+    .sb-bin-box i {
+        font-size: 1.5rem;
+    }
+
+    .sb-bin-box span {
+        font-size: 0.55rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .map-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .avatar-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-content {
+        padding: 15px;
+    }
+
+    .game-title {
+        font-size: 2.5rem;
+    }
+
+    .game-subtitle {
+        font-size: 1.4rem;
     }
 }
 
