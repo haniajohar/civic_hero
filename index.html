@@ -22,15 +22,52 @@
 
     <!-- Main Game Container -->
     <div id="game-container" class="perspective-container">
+        <!-- 0. COMPANION HELPER SELECTION SCREEN -->
+        <section id="screen-helper-select" class="game-screen active">
+            <button id="btn-helper-settings" class="btn-settings-toggle top-right" title="Settings"><i class="fas fa-cog"></i></button>
+            <div class="welcome-bg-overlay"></div>
+            <div class="welcome-content card-3d">
+                <h1 class="game-title 3d-text">CIVIC HERO</h1>
+                <h2 class="game-subtitle">Choose Your Helper Companion</h2>
+                <p class="game-intro">Select the helper who will guide you on your adventure!</p>
+                
+                <div class="helper-select-container">
+                    <div class="avatar-grid">
+                        <div class="helper-option card-3d" data-helper="dora" tabindex="0">
+                            <div class="avatar-img-wrap">
+                                <img src="assets/images/avatar_dora.jpg" alt="Dora the Helper">
+                            </div>
+                            <span class="avatar-name">Dora</span>
+                            <span class="avatar-desc">Friendly Guide (Girl)</span>
+                        </div>
+                        <div class="helper-option card-3d" data-helper="diego" tabindex="0">
+                            <div class="avatar-img-wrap">
+                                <img src="assets/images/avatar_diego.jpg" alt="Diego the Helper">
+                            </div>
+                            <span class="avatar-name">Diego</span>
+                            <span class="avatar-desc">Enthusiastic Guide (Boy)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="btn-confirm-helper" class="btn-primary-3d disabled" style="margin-top: 20px;">
+                    <span>Next: Create Profile</span> <i class="fas fa-arrow-right"></i>
+                </button>
+                <button id="btn-resume-game-first" class="btn-primary-3d resume-btn" style="display: none; margin-top: 15px;">
+                    <span>Resume Adventure</span> <i class="fas fa-rotate-right"></i>
+                </button>
+            </div>
+        </section>
 
         <!-- 1. WELCOME & AVATAR SCREEN -->
-        <section id="screen-welcome" class="game-screen active">
+        <section id="screen-welcome" class="game-screen">
+            <button id="btn-welcome-back" class="btn-back" style="position: absolute; top: 20px; left: 20px;"><i class="fas fa-arrow-left"></i> Back</button>
             <button id="btn-welcome-settings" class="btn-settings-toggle top-right" title="Settings"><i class="fas fa-cog"></i></button>
             <div class="welcome-bg-overlay"></div>
             <div class="welcome-content card-3d">
                 <h1 class="game-title 3d-text">CIVIC HERO</h1>
                 <h2 class="game-subtitle">Manner Town Adventures</h2>
-                <p class="game-intro">Learn manners, help others, and become a Super Citizen!</p>
+                <p class="game-intro">Enter your details to create your hero card!</p>
                 
                 <div class="input-group">
                     <label for="player-name">Enter Your Hero Name:</label>
@@ -38,7 +75,7 @@
                 </div>
 
                 <div class="avatar-select-container">
-                    <h3>Choose Your Character</h3>
+                    <h3>Choose Your Character Card</h3>
                     <div class="avatar-grid">
                         <div class="avatar-option card-3d" data-avatar="sparky" tabindex="0">
                             <div class="avatar-img-wrap">
@@ -64,11 +101,8 @@
                     </div>
                 </div>
 
-                <button id="btn-start-game" class="btn-primary-3d disabled">
+                <button id="btn-start-game" class="btn-primary-3d disabled" style="margin-top: 15px;">
                     <span>New Game</span> <i class="fas fa-play"></i>
-                </button>
-                <button id="btn-resume-game" class="btn-primary-3d resume-btn" style="display: none; margin-top: 15px;">
-                    <span>Resume Adventure</span> <i class="fas fa-rotate-right"></i>
                 </button>
             </div>
         </section>

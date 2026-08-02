@@ -6,6 +6,7 @@
 const state = {
     playerName: "Super Kid",
     avatar: "sparky",
+    helper: "dora", // companion helper companion choice: "dora" or "diego"
     score: 0,
     completedLocations: {
         level1: false,
@@ -44,6 +45,12 @@ const avatars = {
     sparky: { name: "Sparky", image: "assets/images/avatar_sparky.png", desc: "Super Puppy" },
     lily: { name: "Lily", image: "assets/images/avatar_lily.png", desc: "Helper Kitten" },
     leo: { name: "Leo", image: "assets/images/avatar_leo.png", desc: "Kind Lion" }
+};
+
+// Helper configurations
+const helpers = {
+    dora: { name: "Dora", image: "assets/images/avatar_dora.jpg", desc: "Friendly Guide" },
+    diego: { name: "Diego", image: "assets/images/avatar_diego.jpg", desc: "Enthusiastic Guide" }
 };
 
 // Location details
@@ -416,6 +423,7 @@ function saveGame() {
         const saveData = {
             playerName: state.playerName,
             avatar: state.avatar,
+            helper: state.helper,
             score: state.score,
             completedLocations: state.completedLocations,
             xp: state.xp,
@@ -441,6 +449,7 @@ function loadGame() {
         // Restore values
         state.playerName = saveData.playerName || "Super Kid";
         state.avatar = saveData.avatar || "sparky";
+        state.helper = saveData.helper || "dora";
         state.score = saveData.score || 0;
         state.completedLocations = saveData.completedLocations || { level1: false, level2: false, level3: false, level4: false, level5: false };
         state.xp = saveData.xp || 0;
@@ -669,11 +678,54 @@ function navigateTo(screenId) {
 }
 
 
-// --- 8. WELCOME SCREEN ACTIONS ---
+// --- 8. WELCOME & HELPER SCREEN ACTIONS ---
 const inputPlayerName = document.getElementById('player-name');
 const btnStartGame = document.getElementById('btn-start-game');
 const avatarOptions = document.querySelectorAll('.avatar-option');
 
+// Helper companion selection
+const helperOptions = document.querySelectorAll('.helper-option');
+const btnConfirmHelper = document.getElementById('btn-confirm-helper');
+
+helperOptions.forEach(opt => {
+    opt.addEventListener('click', () => {
+        helperOptions.forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        state.helper = opt.dataset.helper;
+        playSound('click');
+        validateHelperSelection();
+    });
+
+    opt.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            opt.click();
+        }
+    });
+});
+
+function validateHelperSelection() {
+    const hasHelper = Array.from(helperOptions).some(o => o.classList.contains('selected'));
+    if (hasHelper) {
+        btnConfirmHelper.classList.remove('disabled');
+    } else {
+        btnConfirmHelper.classList.add('disabled');
+    }
+}
+
+btnConfirmHelper.addEventListener('click', () => {
+    if (btnConfirmHelper.classList.contains('disabled')) return;
+    playSound('click');
+    navigateTo('screen-welcome');
+});
+
+// Back button on welcome screen
+document.getElementById('btn-welcome-back').addEventListener('click', () => {
+    playSound('click');
+    navigateTo('screen-helper-select');
+});
+
+// Welcome profile selection
 inputPlayerName.addEventListener('input', () => {
     validateWelcomeForm();
 });
@@ -861,7 +913,7 @@ function loadScenario() {
     document.getElementById('scenario-bg').style.backgroundImage = `url('${scenario.bg}')`;
 
     // Host dialogue details
-    document.getElementById('scenario-host-img').src = avatars[state.avatar].image;
+    document.getElementById('scenario-host-img').src = helpers[state.helper].image;
     document.getElementById('scenario-title').textContent = scenario.title;
     document.getElementById('scenario-dialog').textContent = scenario.dialog;
 
@@ -1471,6 +1523,7 @@ function openSettings() {
     settingsModal.classList.add('active');
 }
 
+document.getElementById('btn-helper-settings').addEventListener('click', openSettings);
 document.getElementById('btn-welcome-settings').addEventListener('click', openSettings);
 document.getElementById('btn-map-settings').addEventListener('click', openSettings);
 
@@ -1520,8 +1573,7 @@ document.getElementById('btn-settings-reset').addEventListener('click', () => {
 });
 
 // --- 16. RESUME GAME SYSTEM ---
-const btnResumeGame = document.getElementById('btn-resume-game');
-btnResumeGame.addEventListener('click', () => {
+function resumeSavedGame() {
     const success = loadGame();
     if (success) {
         // Hydrate HUD values
@@ -1536,12 +1588,19 @@ btnResumeGame.addEventListener('click', () => {
         navigateTo('screen-map');
         playSound('victory');
     }
-});
+}
+
+const btnResumeGameFirst = document.getElementById('btn-resume-game-first');
+if (btnResumeGameFirst) {
+    btnResumeGameFirst.addEventListener('click', resumeSavedGame);
+}
 
 // --- 17. STARTUP SAVE DETECT INITIALIZATION ---
 window.addEventListener('DOMContentLoaded', () => {
     const hasSave = loadGame();
     if (hasSave) {
-        btnResumeGame.style.display = 'block';
+        if (btnResumeGameFirst) {
+            btnResumeGameFirst.style.display = 'block';
+        }
     }
 });
