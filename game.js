@@ -88,14 +88,16 @@ const scenarios = {
     level1: [
         {
             title: "Level 1: Sunny Park",
-            context: "Help clean the park: Drag all 3 plastic bottles into the blue Recycle Bin!",
-            dialog: "Welcome to Sunny Park! Oh look, some plastic bottles are left on the grass. Can you help recycle them by dragging them into the blue Recycle bin?",
+            context: "Clean Sunny Park: Sort items into Recycle (Blue) or Landfill (Grey)!",
+            dialog: "Welcome back to Sunny Park! Let's learn the basics: paper/plastic/glass go to Recycle, but trash/diapers/Styrofoam go to Landfill. Watch out for contaminated items like greasy pizza boxes that must go to Landfill!",
             bg: "assets/images/bg_park.png",
-            bins: ["recycle"],
+            bins: ["recycle", "landfill"],
             items: [
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 25, y: 25, color: "#0984e3" },
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 45, y: 35, color: "#0984e3" },
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 65, y: 30, color: "#0984e3" }
+                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Clean Bottle", x: 25, y: 25, color: "#0984e3", weight: "medium" },
+                { type: "recycle", icon: "fa-box-open", label: "Clean Box", x: 45, y: 35, color: "#0984e3", weight: "medium" },
+                { type: "landfill", icon: "fa-cookie", label: "Greasy Pizza Box", x: 65, y: 30, color: "#ff7675", weight: "medium" },
+                { type: "landfill", icon: "fa-glass-martini-alt", label: "Styrofoam Cup", x: 30, y: 48, color: "#dfe6e9", weight: "light" },
+                { type: "landfill", icon: "fa-toilet-paper", label: "Dirty Coffee Cup", x: 55, y: 45, color: "#dfe6e9", weight: "light" }
             ],
             timeLimit: null
         }
@@ -103,16 +105,17 @@ const scenarios = {
     level2: [
         {
             title: "Level 2: School Yard",
-            context: "Sort it out: Drag items to the Recycle Bin (Blue) or Landfill Bin (Grey)!",
-            dialog: "Great! Now we are in the school yard, but there is trash here too. Plastic and metal go to Recycle, but wrappers and styrofoam go to Landfill. Let's sort them!",
+            context: "School Yard sorting: Recycle (Blue), Landfill (Grey), or Compost (Green)!",
+            dialog: "Great! Next is organic waste: banana peels, apple cores, and bioplastics go to the Green Compost bin to make soil! Be careful—some items look recyclable but are actually landfill garbage.",
             bg: "assets/images/bg_bus.png",
-            bins: ["recycle", "landfill"],
+            bins: ["recycle", "landfill", "compost"],
             items: [
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 20, y: 25, color: "#0984e3" },
-                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 40, y: 35, color: "#0984e3" },
-                { type: "landfill", icon: "fa-cookie", label: "Candy Wrapper", x: 60, y: 20, color: "#ff7675" },
-                { type: "landfill", icon: "fa-baby-carriage", label: "Dirty Diaper", x: 30, y: 45, color: "#b2bec3" },
-                { type: "landfill", icon: "fa-glass-martini-alt", label: "Styrofoam Cup", x: 55, y: 48, color: "#dfe6e9" }
+                { type: "recycle", icon: "fa-wine-glass-alt", label: "Clean Soda Can", x: 20, y: 25, color: "#0984e3", weight: "medium" },
+                { type: "compost", icon: "fa-seedling", label: "Banana Peel", x: 40, y: 35, color: "#2ecc71", weight: "light" },
+                { type: "compost", icon: "fa-apple-alt", label: "Apple Core", x: 60, y: 20, color: "#2ecc71", weight: "light" },
+                { type: "compost", icon: "fa-utensils", label: "PLA Bioplastic Fork", x: 30, y: 45, color: "#2ecc71", weight: "light" },
+                { type: "landfill", icon: "fa-trash", label: "Plastic Straw", x: 55, y: 48, color: "#ff7675", weight: "light" },
+                { type: "landfill", icon: "fa-cookie", label: "Potato Chip Bag", x: 45, y: 53, color: "#ff7675", weight: "light" }
             ],
             timeLimit: null
         }
@@ -120,17 +123,17 @@ const scenarios = {
     level3: [
         {
             title: "Level 3: Manner Mart",
-            context: "Sort 3 ways: Recycle (Blue), Landfill (Grey), or Compost (Green)!",
-            dialog: "Awesome sorting! Next, at Manner Mart, we have food waste like banana peels and apple cores. These should go to the Green Compost bin to make soil!",
+            context: "Strict Packaging Sorting: Recycle (Blue), Landfill (Grey), or Compost (Green)!",
+            dialog: "Here at Manner Mart, we have strict packaging rules. Clean glass and cardboard go to Recycle, raw food and eggshells go to Compost, but wax-lined juice cartons and plastic wrap must go to Landfill!",
             bg: "assets/images/bg_mart.png",
             bins: ["recycle", "landfill", "compost"],
             items: [
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 25, y: 20, color: "#0984e3" },
-                { type: "landfill", icon: "fa-cookie", label: "Wrapper", x: 50, y: 25, color: "#ff7675" },
-                { type: "compost", icon: "fa-seedling", label: "Apple Core", x: 35, y: 35, color: "#2ecc71" },
-                { type: "compost", icon: "fa-seedling", label: "Banana Peel", x: 65, y: 30, color: "#2ecc71" },
-                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 45, y: 48, color: "#0984e3" },
-                { type: "landfill", icon: "fa-glass-martini-alt", label: "Plastic Bag", x: 20, y: 40, color: "#dfe6e9" }
+                { type: "recycle", icon: "fa-wine-bottle", label: "Clean Glass Milk Bottle", x: 25, y: 20, color: "#0984e3", weight: "heavy" },
+                { type: "recycle", icon: "fa-box-open", label: "Cereal Box", x: 50, y: 25, color: "#0984e3", weight: "medium" },
+                { type: "compost", icon: "fa-carrot", label: "Leftover Salad", x: 35, y: 35, color: "#2ecc71", weight: "light" },
+                { type: "compost", icon: "fa-egg", label: "Eggshells", x: 65, y: 30, color: "#f5f6fa", weight: "light" },
+                { type: "landfill", icon: "fa-glass-martini-alt", label: "Cling Wrap", x: 45, y: 48, color: "#ff7675", weight: "light" },
+                { type: "landfill", icon: "fa-box", label: "Juice Carton", x: 20, y: 40, color: "#b2bec3", weight: "medium" }
             ],
             timeLimit: null
         }
@@ -138,19 +141,18 @@ const scenarios = {
     level4: [
         {
             title: "Level 4: Street Corner",
-            context: "Electronic Sorting Dash: Sort all items before the 45-second timer runs out!",
-            dialog: "Oh! There are electronic items on this street corner, like batteries and old phones. They contain toxic chemicals and go to the Yellow E-Waste bin. Work fast!",
+            context: "Hazardous E-Waste Dash: Sort in 45s (Incorrect drops deduct 3s!)",
+            dialog: "Quick! Electronic waste like rechargeable batteries, keyboards, and broken phones go to the Yellow E-Waste bin because they contain toxic chemicals. Non-hazardous bulbs go to Landfill. Hesitation and mistakes deduct 3 seconds!",
             bg: "assets/images/bg_street.png",
             bins: ["recycle", "landfill", "compost", "ewaste"],
             items: [
-                { type: "ewaste", icon: "fa-battery-full", label: "Battery", x: 20, y: 20, color: "#f1c40f" },
-                { type: "ewaste", icon: "fa-mobile-alt", label: "Old Phone", x: 45, y: 25, color: "#f1c40f" },
-                { type: "ewaste", icon: "fa-keyboard", label: "Keyboard", x: 70, y: 22, color: "#f1c40f" },
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 30, y: 38, color: "#0984e3" },
-                { type: "landfill", icon: "fa-cookie", label: "Wrapper", x: 55, y: 35, color: "#ff7675" },
-                { type: "compost", icon: "fa-seedling", label: "Banana Peel", x: 25, y: 48, color: "#2ecc71" },
-                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 50, y: 45, color: "#0984e3" },
-                { type: "landfill", icon: "fa-glass-martini-alt", label: "Styrofoam", x: 65, y: 50, color: "#dfe6e9" }
+                { type: "ewaste", icon: "fa-battery-full", label: "Lithium Battery", x: 20, y: 20, color: "#f1c40f", weight: "heavy" },
+                { type: "ewaste", icon: "fa-mobile-alt", label: "Smart Phone", x: 45, y: 25, color: "#f1c40f", weight: "heavy" },
+                { type: "ewaste", icon: "fa-keyboard", label: "Keyboard", x: 70, y: 22, color: "#f1c40f", weight: "heavy" },
+                { type: "landfill", icon: "fa-lightbulb", label: "Incandescent Bulb", x: 30, y: 38, color: "#dfe6e9", weight: "medium" },
+                { type: "recycle", icon: "fa-book", label: "Almanac Book", x: 55, y: 35, color: "#0984e3", weight: "medium" },
+                { type: "compost", icon: "fa-seedling", label: "Moldy Bread", x: 25, y: 48, color: "#2ecc71", weight: "light" },
+                { type: "landfill", icon: "fa-toilet-paper", label: "Paper Towel", x: 50, y: 45, color: "#ff7675", weight: "light" }
             ],
             timeLimit: 45
         }
@@ -158,22 +160,11 @@ const scenarios = {
     level5: [
         {
             title: "Level 5: Windy Beach",
-            context: "Windy Beach Blitz: 30-Second Limit + Floating items drifting in the sea wind!",
-            dialog: "The final challenge! A windy beach. Some trash items are light (like plastic bags and papers) and will float around in the wind. Sort all 10 items in 30 seconds!",
+            context: "Windy Beach Blitz: 30s limit + floating wind drift items!",
+            dialog: "The ultimate sorting exam! We have all 4 bins and randomized items. Light items will float around the screen in the sea wind. Work quickly: wrong drops deduct 3 seconds!",
             bg: "assets/images/bg_welcome.png",
             bins: ["recycle", "landfill", "compost", "ewaste"],
-            items: [
-                { type: "ewaste", icon: "fa-battery-full", label: "Battery", x: 20, y: 22, color: "#f1c40f" },
-                { type: "ewaste", icon: "fa-mobile-alt", label: "Old Phone", x: 50, y: 20, color: "#f1c40f" },
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 70, y: 25, color: "#0984e3" },
-                { type: "recycle", icon: "fa-wine-glass-alt", label: "Soda Can", x: 30, y: 35, color: "#0984e3" },
-                { type: "landfill", icon: "fa-cookie", label: "Wrapper", x: 60, y: 32, color: "#ff7675", windDrift: true },
-                { type: "landfill", icon: "fa-glass-martini-alt", label: "Plastic Bag", x: 40, y: 45, color: "#dfe6e9", windDrift: true },
-                { type: "compost", icon: "fa-seedling", label: "Banana Peel", x: 25, y: 48, color: "#2ecc71" },
-                { type: "compost", icon: "fa-seedling", label: "Apple Core", x: 55, y: 48, color: "#2ecc71" },
-                { type: "landfill", icon: "fa-sticky-note", label: "Paper Cup", x: 65, y: 40, color: "#b2bec3", windDrift: true },
-                { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Bottle", x: 45, y: 53, color: "#0984e3" }
-            ],
+            items: [], // Dynamically populated on load scenario
             timeLimit: 30
         }
     ]
@@ -182,18 +173,36 @@ const scenarios = {
 // --- 3. UNIFIED DRAGGABLE SYSTEM ---
 function makeElementDraggable(el, onDropCheck, canDragPredicate) {
     let active = false;
-    let currentX;
-    let currentY;
+    let currentX = 0;
+    let currentY = 0;
     let initialX;
     let initialY;
     let xOffset = 0;
     let yOffset = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let animFrameId = null;
 
     // Prevent browser native drag behaviors
     el.addEventListener('dragstart', (e) => e.preventDefault());
 
     // Main interaction start
     el.addEventListener('pointerdown', dragStart);
+
+    function updateDragPhysics() {
+        if (!active) return;
+        const weight = el.dataset.weight || 'medium';
+        // heavy is sluggish (0.07), light is snappy (0.4)
+        const dragSpeed = weight === 'heavy' ? 0.08 : (weight === 'light' ? 0.45 : 0.22);
+        
+        xOffset += (targetX - xOffset) * dragSpeed;
+        yOffset += (targetY - yOffset) * dragSpeed;
+        
+        const tilt = weight === 'heavy' ? 1.5 : 4;
+        el.style.transform = `translate(${xOffset}px, ${yOffset}px) scale(1.08) rotate(${tilt}deg)`;
+        
+        animFrameId = requestAnimationFrame(updateDragPhysics);
+    }
 
     function dragStart(e) {
         if (canDragPredicate && !canDragPredicate()) {
@@ -221,7 +230,11 @@ function makeElementDraggable(el, onDropCheck, canDragPredicate) {
         
         initialX = e.clientX - xOffset;
         initialY = e.clientY - yOffset;
+        targetX = xOffset;
+        targetY = yOffset;
         playSound('click');
+
+        updateDragPhysics();
 
         // Capture pointer moves globally to avoid scroll hijacking
         document.addEventListener('pointermove', drag, { passive: false });
@@ -232,6 +245,11 @@ function makeElementDraggable(el, onDropCheck, canDragPredicate) {
         if (!active) return;
         active = false;
         el.classList.remove('dragging');
+        
+        if (animFrameId) {
+            cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+        }
         
         // Release pointer capture
         try {
@@ -257,6 +275,8 @@ function makeElementDraggable(el, onDropCheck, canDragPredicate) {
             // Trigger radial star burst and phone haptic vibration
             spawnDropBurst(pointerCx, pointerCy);
             if (navigator.vibrate) navigator.vibrate(50);
+            xOffset = 0;
+            yOffset = 0;
         } else {
             // Snap back
             xOffset = 0;
@@ -273,11 +293,8 @@ function makeElementDraggable(el, onDropCheck, canDragPredicate) {
     function drag(e) {
         if (!active) return;
         e.preventDefault(); // Allowed because listener is marked non-passive
-        currentX = e.clientX - initialX;
-        currentY = e.clientY - initialY;
-        xOffset = currentX;
-        yOffset = currentY;
-        el.style.transform = `translate(${currentX}px, ${currentY}px) scale(1.08) rotate(3deg)`;
+        targetX = e.clientX - initialX;
+        targetY = e.clientY - initialY;
     }
 }
 
@@ -897,7 +914,58 @@ let windIntervalId = null;
 
 function loadScenario() {
     const locScenarios = scenarios[state.currentLocation];
-    const scenario = locScenarios[state.currentScenarioIdx];
+    let scenario = locScenarios[state.currentScenarioIdx];
+
+    // Level 5 Dynamic Random Item Spawns
+    if (state.currentLocation === 'level5') {
+        // Clone scenario so we don't permanently mutate scenarios configuration
+        scenario = JSON.parse(JSON.stringify(scenario));
+        
+        const db = [
+            { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Clean Bottle", color: "#0984e3", weight: "medium" },
+            { type: "recycle", icon: "fa-wine-glass-alt", label: "Clean Can", color: "#0984e3", weight: "medium" },
+            { type: "recycle", icon: "fa-wine-bottle", label: "Clean Jar", color: "#0984e3", weight: "heavy" },
+            { type: "recycle", icon: "fa-box-open", label: "Cardboard Box", color: "#0984e3", weight: "medium" },
+            
+            { type: "landfill", icon: "fa-cookie", label: "Greasy Pizza Box", color: "#b2bec3", weight: "medium" },
+            { type: "landfill", icon: "fa-glass-martini-alt", label: "Styrofoam Cup", color: "#dfe6e9", weight: "light" },
+            { type: "landfill", icon: "fa-baby-carriage", label: "Dirty Diaper", color: "#b2bec3", weight: "medium" },
+            { type: "landfill", icon: "fa-trash", label: "Plastic Straw", color: "#ff7675", weight: "light" },
+            { type: "landfill", icon: "fa-toilet-paper", label: "Paper Towel", color: "#dfe6e9", weight: "light" },
+            { type: "landfill", icon: "fa-box", label: "Juice Carton", color: "#b2bec3", weight: "medium" },
+            
+            { type: "compost", icon: "fa-seedling", label: "Banana Peel", color: "#2ecc71", weight: "light" },
+            { type: "compost", icon: "fa-apple-alt", label: "Apple Core", color: "#2ecc71", weight: "light" },
+            { type: "compost", icon: "fa-carrot", label: "Leftover Salad", color: "#2ecc71", weight: "light" },
+            { type: "compost", icon: "fa-egg", label: "Eggshells", color: "#f5f6fa", weight: "light" },
+            { type: "compost", icon: "fa-utensils", label: "Bioplastic Fork", color: "#2ecc71", weight: "light" },
+            
+            { type: "ewaste", icon: "fa-battery-full", label: "Lithium Battery", color: "#f1c40f", weight: "heavy" },
+            { type: "ewaste", icon: "fa-mobile-alt", label: "Smart Phone", color: "#f1c40f", weight: "heavy" },
+            { type: "ewaste", icon: "fa-keyboard", label: "Keyboard", color: "#f1c40f", weight: "heavy" },
+            { type: "ewaste", icon: "fa-laptop", label: "Broken Laptop", color: "#f1c40f", weight: "heavy" }
+        ];
+        
+        // Randomly select 10 items
+        const selected = [];
+        const pool = [...db];
+        for (let i = 0; i < 10; i++) {
+            if (pool.length === 0) break;
+            const randIdx = Math.floor(Math.random() * pool.length);
+            const item = pool.splice(randIdx, 1)[0];
+            
+            // Random coordinate within safe zone
+            item.x = Math.floor(Math.random() * 55) + 20; // 20% to 75%
+            item.y = Math.floor(Math.random() * 33) + 20; // 20% to 53%
+            
+            // Lightweight items float in the beach wind
+            if (item.weight === 'light') {
+                item.windDrift = true;
+            }
+            selected.push(item);
+        }
+        scenario.items = selected;
+    }
 
     // Clear any active timers
     if (state.activeTimer) {
@@ -953,6 +1021,7 @@ function loadScenario() {
     // 2. Render Trash Items
     let cleanedCount = 0;
     const totalItems = scenario.items.length;
+    let timeLeft = scenario.timeLimit;
     
     // Set initial HUD text
     document.getElementById('scenario-progress-text').textContent = `Sorted: ${cleanedCount}/${totalItems}`;
@@ -966,6 +1035,9 @@ function loadScenario() {
         itemEl.style.top = `${item.y}%`;
         itemEl.style.color = item.color;
         itemEl.innerHTML = `<i class="fas ${item.icon}"></i>`;
+        
+        // Pass weight metadata to element
+        itemEl.dataset.weight = item.weight || 'medium';
         
         // If it is a wind drift item, tag it
         if (item.windDrift) {
@@ -1022,6 +1094,19 @@ function loadScenario() {
                     state.levelMistakes++;
                     document.getElementById('scenario-mistakes-text').innerHTML = `<i class="fas fa-times-circle" style="color: #ff7675;"></i> Mistakes: ${state.levelMistakes}`;
                     
+                    // Deduct 3 seconds as a strict penalty on timed levels
+                    if (scenario.timeLimit && timeLeft > 0) {
+                        timeLeft = Math.max(1, timeLeft - 3);
+                        document.getElementById('hud-timer-val').textContent = `${timeLeft}s`;
+                        
+                        // Brief red flash on timer
+                        const timerValEl = document.getElementById('hud-timer-val');
+                        timerValEl.style.color = '#ff7675';
+                        setTimeout(() => {
+                            timerValEl.style.color = timeLeft <= 5 ? '#ff7675' : '';
+                        }, 500);
+                    }
+
                     let binName = item.type === 'recycle' ? 'Recycle' : (item.type === 'landfill' ? 'Landfill' : (item.type === 'compost' ? 'Compost' : 'E-Waste'));
                     document.getElementById('scenario-dialog').textContent = `Oops! That ${item.label} belongs in the ${binName} bin! Try dragging it there.`;
                     if (state.ttsAutoplay) {
@@ -1069,7 +1154,6 @@ function loadScenario() {
     const timerContainer = document.getElementById('hud-timer-container');
     if (scenario.timeLimit) {
         timerContainer.style.display = 'flex';
-        let timeLeft = scenario.timeLimit;
         document.getElementById('hud-timer-val').textContent = `${timeLeft}s`;
         
         state.activeTimer = setInterval(() => {
@@ -1078,6 +1162,9 @@ function loadScenario() {
             
             if (timeLeft <= 5) {
                 playSound('click');
+                document.getElementById('hud-timer-val').style.color = '#ff7675';
+            } else {
+                document.getElementById('hud-timer-val').style.color = '';
             }
             
             if (timeLeft <= 0) {
