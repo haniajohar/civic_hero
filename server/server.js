@@ -1,8 +1,10 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
+const compression = require('compression');
 require('dotenv').config();
+
 const connectDB = async () => {
-    // We already require inside config/db, but let's connect inline or import it
     const connDB = require('./config/db');
     await connDB();
 };
@@ -10,6 +12,7 @@ const connectDB = async () => {
 const app = express();
 
 // Middlewares
+app.use(compression());
 app.use(cors());
 app.use(express.json());
 
@@ -21,6 +24,16 @@ app.use('/api', apiRoutes);
 app.get('/health', (req, res) => {
     res.status(200).json({ status: 'OK', uptime: process.uptime() });
 });
+
+// Serve compiled static UI assets in production environment
+if (process.env.NODE_ENV === 'production') {
+    const clientBuildPath = path.join(__dirname, '../client/dist');
+    app.use(express.static(clientBuildPath));
+
+    app.get('*', (req, res) => {
+        res.sendFile(path.join(clientBuildPath, 'index.html'));
+    });
+}
 
 // Database connection & Startup
 const PORT = process.env.PORT || 5000;
