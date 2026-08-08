@@ -51,20 +51,32 @@ An interactive, educational MERN stack web application designed for kids (ages 5
   mongodb://localhost:27017/civic_hero
   ```
 
-### Developer Setup
-1. At the root directory `/civic-hero`, install all workspaces dependencies:
+### Developer Mode (Local Play)
+1. At the root directory `/civic-hero`, install all workspace dependencies:
    ```bash
    npm run install:all
    ```
-2. Start both the client and server concurrently:
+2. Start both the client dev server and API backend server concurrently:
    ```bash
    npm run dev
    ```
    This will spin up:
    - Node Express backend API on `http://localhost:5000`
-   - Vite React client development server on `http://localhost:5173`
-
+   - Vite React client development server on `http://localhost:5173` (requests to `/api` are automatically proxied to port `5000`)
 3. Open your browser and navigate to `http://localhost:5173` to play!
+
+### Production Mode (Go-Live Deployment)
+In production mode, the Express server serves both the backend APIs and compiles/delivers static frontend assets from a single port for container hosting.
+1. Build the production bundles of the React client:
+   ```bash
+   npm run build
+   ```
+2. Start the unified production web app:
+   ```bash
+   npm start
+   ```
+   This will set `NODE_ENV=production` and start the server. 
+3. Open your browser and navigate to the backend host (e.g. `http://localhost:5000`) to access the complete application!
 
 ---
 
