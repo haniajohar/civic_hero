@@ -19,7 +19,8 @@ export default function TownMap({
         level2: { name: "Level 2: School Yard", badgeClass: "badge-bus" },
         level3: { name: "Level 3: Manner Mart", badgeClass: "badge-mart" },
         level4: { name: "Level 4: Street Corner", badgeClass: "badge-street" },
-        level5: { name: "Level 5: Windy Beach", badgeClass: "badge-beach" }
+        level5: { name: "Level 5: Windy Beach", badgeClass: "badge-beach" },
+        level6: { name: "Level 6: Stray Rescue", badgeClass: "badge-shelter" }
     };
 
     const avatars = {
@@ -34,6 +35,7 @@ export default function TownMap({
         if (locId === 'level3') return completedLocations.level2;
         if (locId === 'level4') return completedLocations.level3;
         if (locId === 'level5') return completedLocations.level4;
+        if (locId === 'level6') return completedLocations.level5;
         return false;
     };
 

@@ -99,6 +99,26 @@ const scenarios = {
         bins: ["recycle", "landfill", "compost", "ewaste"],
         items: [],
         timeLimit: 30
+    },
+    level6: {
+        title: "Level 6: Stray Animal Care",
+        context: "Provide realistic stray animal care: kibble/water to pets, bones/chocolate to Landfill!",
+        dialog: "Welcome to Stray Animal Care! Street dogs and cats need gentle kindness. Give them safe kibble and clean water. NEVER feed them toxic chocolates or cooked splintering bones. Throw those and dangerous sticks in the Landfill!",
+        bg: "/assets/images/bg_park.png",
+        bins: ["landfill"],
+        animals: [
+            { id: "dog", label: "Street Dog", x: 25, y: 55, icon: "fa-dog", color: "#e17055" },
+            { id: "cat", label: "Street Cat", x: 65, y: 58, icon: "fa-cat", color: "#fdcb6e" }
+        ],
+        items: [
+            { type: "dog", icon: "fa-tint", label: "Clean Water Bowl", x: 20, y: 20, color: "#74b9ff", weight: "medium" },
+            { type: "cat", icon: "fa-bowl-food", label: "Cat Kibble", x: 45, y: 22, color: "#e17055", weight: "medium" },
+            { type: "landfill", icon: "fa-candy-cane", label: "Toxic Chocolate Bar", x: 70, y: 20, color: "#ff7675", weight: "light", explanation: "Chocolate is highly toxic to dogs and cats. Throw it in the Landfill!" },
+            { type: "dog", icon: "fa-phone-alt", label: "Vet Rescue Call", x: 30, y: 38, color: "#55efc4", weight: "light" },
+            { type: "landfill", icon: "fa-skull-crossbones", label: "Cooked Chicken Bones", x: 55, y: 35, color: "#ffeaa7", weight: "light", explanation: "Cooked bones splinter and cause severe damage to animal stomachs. Throw them in the Landfill!" },
+            { type: "landfill", icon: "fa-bolt", label: "Throwing Stick (Danger)", x: 50, y: 48, color: "#b2bec3", weight: "medium", explanation: "Never throw sticks or wave them aggressively at street dogs, as they might bite out of fear. Put it in the Landfill!" }
+        ],
+        timeLimit: null
     }
 };
 
@@ -335,15 +355,13 @@ export default function Gameplay({
         stopDragLoop();
         activeDragItemRef.current = null;
 
-        // Collision Check: drop on correct bin?
-        const finalX = dragItem.currentX;
-        const finalY = dragItem.currentY;
-
-        // Get relative bounds of bin boxes
+        // Get relative bounds of bin & animal boxes
         const fieldEl = playFieldRef.current;
-        const bins = scenario.bins;
-        let matchedBin = null;
+        const bins = scenario.bins || [];
+        const animals = scenario.animals || [];
+        let matchedTarget = null;
         let matchedCorrect = false;
+        let targetType = '';
 
         bins.forEach(binType => {
             const binEl = fieldEl.querySelector(`#bin-${binType}`);
@@ -357,7 +375,8 @@ export default function Gameplay({
                 const binBottom = binTop + (rect.height / parentRect.height) * 100;
 
                 if (finalX >= binLeft && finalX <= binRight && finalY >= binTop && finalY <= binBottom) {
-                    matchedBin = binType;
+                    matchedTarget = binType;
+                    targetType = 'bin';
                     if (binType === dragItem.item.type) {
                         matchedCorrect = true;
                     }
@@ -365,7 +384,28 @@ export default function Gameplay({
             }
         });
 
-        if (matchedBin) {
+        animals.forEach(animal => {
+            const animalEl = fieldEl.querySelector(`#animal-${animal.id}`);
+            if (animalEl) {
+                const rect = animalEl.getBoundingClientRect();
+                const parentRect = fieldEl.getBoundingClientRect();
+
+                const targetLeft = ((rect.left - parentRect.left) / parentRect.width) * 100;
+                const targetTop = ((rect.top - parentRect.top) / parentRect.height) * 100;
+                const targetRight = targetLeft + (rect.width / parentRect.width) * 100;
+                const targetBottom = targetTop + (rect.height / parentRect.height) * 100;
+
+                if (finalX >= targetLeft && finalX <= targetRight && finalY >= targetTop && finalY <= targetBottom) {
+                    matchedTarget = animal.id;
+                    targetType = 'animal';
+                    if (animal.id === dragItem.item.type) {
+                        matchedCorrect = true;
+                    }
+                }
+            }
+        });
+
+        if (matchedTarget) {
             if (matchedCorrect) {
                 playSound('success');
                 setItems(prev => prev.filter((_, idx) => idx !== dragItem.index));
@@ -385,7 +425,7 @@ export default function Gameplay({
                             isOpen: true,
                             type: 'success',
                             title: "Great Job!",
-                            explanation: `Incredible cleanup! You successfully sorted all items into their correct bins and earned ${stars} stars: ${starText}!`,
+                            explanation: `Incredible care! You successfully helped our street animal friends and earned ${stars} stars: ${starText}!`,
                             points: "+10 Civic Points",
                             btnText: "Continue"
                         });
@@ -407,8 +447,14 @@ export default function Gameplay({
                     });
                 }
 
-                const binNames = { recycle: 'Recycle', landfill: 'Landfill', compost: 'Compost', ewaste: 'E-Waste' };
-                setDialogText(`Oops! That ${dragItem.item.label} belongs in the ${binNames[dragItem.item.type]} bin! Try dragging it there.`);
+                if (dragItem.item.explanation) {
+                    setDialogText(dragItem.item.explanation);
+                } else if (targetType === 'animal') {
+                    setDialogText(`Wait! That ${dragItem.item.label} is not suitable for the ${matchedTarget}. Make sure to only give safe kibble/water, and discard trash in the Landfill!`);
+                } else {
+                    const binNames = { recycle: 'Recycle', landfill: 'Landfill', compost: 'Compost', ewaste: 'E-Waste' };
+                    setDialogText(`Oops! That ${dragItem.item.label} belongs in the ${binNames[dragItem.item.type]} bin! Try dragging it there.`);
+                }
             }
         }
     };
@@ -515,6 +561,24 @@ export default function Gameplay({
                         </div>
                     ))}
                 </div>
+
+                {/* Animals Container on Playfield */}
+                {scenario.animals && scenario.animals.map(animal => (
+                    <div 
+                        key={animal.id} 
+                        id={`animal-${animal.id}`} 
+                        className="sb-animal-box card-3d" 
+                        style={{
+                            position: 'absolute',
+                            left: `${animal.x}%`,
+                            top: `${animal.y}%`,
+                            borderColor: animal.color
+                        }}
+                    >
+                        <span>{animal.label}</span>
+                        <i className={`fas ${animal.icon}`} style={{ color: animal.color }}></i>
+                    </div>
+                ))}
 
                 {/* Scattered Trash Items */}
                 {items.map((item, index) => (

@@ -12,7 +12,8 @@ export default function TrophyRoom({
         level2: { name: "Sorting Scout", badge: "badge-bus", icon: "fa-trash-alt" },
         level3: { name: "Compost Captain", badge: "badge-mart", icon: "fa-leaf" },
         level4: { name: "E-Waste Expert", badge: "badge-street", icon: "fa-bolt" },
-        level5: { name: "Eco Hero Supreme", badge: "badge-beach", icon: "fa-trophy" }
+        level5: { name: "Eco Hero Supreme", badge: "badge-beach", icon: "fa-trophy" },
+        level6: { name: "Kindness Champion", badge: "badge-shelter", icon: "fa-paw" }
     };
 
     const avatars = {
@@ -21,7 +22,11 @@ export default function TrophyRoom({
         leo: "/assets/images/avatar_leo.png"
     };
 
-    const kindnessPercent = (completedLocations.level2 ? 50 : 0) + (completedLocations.level3 ? 50 : 0);
+    const kindnessPercent = Math.round(
+        (completedLocations.level2 ? 33.3 : 0) + 
+        (completedLocations.level3 ? 33.3 : 0) + 
+        (completedLocations.level6 ? 33.4 : 0)
+    );
     const ecoPercent = (completedLocations.level1 ? 50 : 0) + (completedLocations.level5 ? 50 : 0);
     const communityPercent = completedLocations.level4 ? 100 : 0;
 

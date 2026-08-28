@@ -32,14 +32,16 @@ const UserSchema = new mongoose.Schema({
         level2: { type: Boolean, default: false },
         level3: { type: Boolean, default: false },
         level4: { type: Boolean, default: false },
-        level5: { type: Boolean, default: false }
+        level5: { type: Boolean, default: false },
+        level6: { type: Boolean, default: false }
     },
     levelStars: {
         level1: { type: Number, default: 0 },
         level2: { type: Number, default: 0 },
         level3: { type: Number, default: 0 },
         level4: { type: Number, default: 0 },
-        level5: { type: Number, default: 0 }
+        level5: { type: Number, default: 0 },
+        level6: { type: Number, default: 0 }
     }
 }, {
     timestamps: true

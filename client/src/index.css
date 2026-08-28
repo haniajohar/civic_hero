@@ -3202,5 +3202,47 @@ input:checked + .switch-slider:before {
     }
 }
 
+/* Stray Animal Care Level 6 Styles */
+.sb-animal-box {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: var(--border-radius-md);
+    border: 3px solid #ff7675;
+    box-shadow: 0 8px 0 #b2bec3, 0 10px 20px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    z-index: 5;
+    transition: var(--transition-smooth);
+    user-select: none;
+    transform: translateY(0);
+}
+
+.sb-animal-box:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 12px 0 #b2bec3, 0 15px 25px rgba(0,0,0,0.2);
+}
+
+.sb-animal-box i {
+    font-size: 2.8rem;
+}
+
+.sb-animal-box span {
+    font-family: var(--font-kids);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--dark);
+    text-transform: uppercase;
+}
+
+.badge-shelter {
+    background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+    box-shadow: 0 8px 0 #d5a639;
+}
+
 
 

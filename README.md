@@ -16,9 +16,9 @@ An interactive, educational MERN stack web application designed for kids (ages 5
 - Interactive, responsive screen router routing through:
   - **Companion Selection**: Choose Dora or Diego helper guides.
   - **Hero Welcome Profile**: Name input and Character mascot chooser (Sparky, Lily, Leo).
-  - **Town Map Grid**: Gated levels progression with unlocked animations, gold stars indicators, and total XP status indicators.
-  - **Scenic Playfield**: Direct DOM updates inside `requestAnimationFrame` pointer dragging loop with linear interpolation (LERP) momentum physics for heavy/medium/light items.
-  - **Trophy Cabinet & Report Card**: dashboard displaying completed badges, Kindness/Eco/Community skill meters, and a printable certificate of excellence.
+  - **Town Map Grid**: Gated levels progression (6 distinct levels, including Stray Rescue level) with unlocked animations, gold stars indicators, and total XP status indicators.
+  - **Scenic Playfield**: Direct DOM updates inside `requestAnimationFrame` pointer dragging loop with linear interpolation (LERP) momentum physics for heavy/medium/light items. Also includes street animal interaction zones.
+  - **Trophy Cabinet & Report Card**: dashboard displaying completed badges (6 badges, including the Kindness Champion paw badge), Kindness/Eco/Community skill meters, and a printable certificate of excellence.
 
 ### 3. 🗄️ Express & MongoDB Backend (`/server`)
 - **Node & Express**: Server configurations with CORS and dotenv bindings.

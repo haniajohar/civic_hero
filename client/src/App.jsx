@@ -24,14 +24,16 @@ export default function App() {
         level2: false,
         level3: false,
         level4: false,
-        level5: false
+        level5: false,
+        level6: false
     });
     const [levelStars, setLevelStars] = useState({
         level1: 0,
         level2: 0,
         level3: 0,
         level4: 0,
-        level5: 0
+        level5: 0,
+        level6: 0
     });
 
     const [currentLocation, setCurrentLocation] = useState('');
@@ -230,6 +232,7 @@ export default function App() {
         else if (currentLocation === 'level2') unlockNode = 'level3';
         else if (currentLocation === 'level3') unlockNode = 'level4';
         else if (currentLocation === 'level4') unlockNode = 'level5';
+        else if (currentLocation === 'level5') unlockNode = 'level6';
         setJustUnlockedLevel(unlockNode);
 
         // Update local React states
