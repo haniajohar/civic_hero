@@ -25,7 +25,10 @@ export default function App() {
         level3: false,
         level4: false,
         level5: false,
-        level6: false
+        level6: false,
+        level7: false,
+        level8: false,
+        level9: false
     });
     const [levelStars, setLevelStars] = useState({
         level1: 0,
@@ -33,7 +36,10 @@ export default function App() {
         level3: 0,
         level4: 0,
         level5: 0,
-        level6: 0
+        level6: 0,
+        level7: 0,
+        level8: 0,
+        level9: 0
     });
 
     const [currentLocation, setCurrentLocation] = useState('');
@@ -220,7 +226,8 @@ export default function App() {
         const nextScore = score + 10;
         
         let nextTitleLvl = 1;
-        if (nextXp >= 300) nextTitleLvl = 4;
+        if (nextXp >= 450) nextTitleLvl = 5;
+        else if (nextXp >= 300) nextTitleLvl = 4;
         else if (nextXp >= 200) nextTitleLvl = 3;
         else if (nextXp >= 100) nextTitleLvl = 2;
 
@@ -233,6 +240,9 @@ export default function App() {
         else if (currentLocation === 'level3') unlockNode = 'level4';
         else if (currentLocation === 'level4') unlockNode = 'level5';
         else if (currentLocation === 'level5') unlockNode = 'level6';
+        else if (currentLocation === 'level6') unlockNode = 'level7';
+        else if (currentLocation === 'level7') unlockNode = 'level8';
+        else if (currentLocation === 'level8') unlockNode = 'level9';
         setJustUnlockedLevel(unlockNode);
 
         // Update local React states

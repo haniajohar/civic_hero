@@ -3244,5 +3244,60 @@ input:checked + .switch-slider:before {
     box-shadow: 0 8px 0 #d5a639;
 }
 
+/* Interactive Target & Character Box Styles */
+.sb-target-box {
+    position: absolute;
+    width: 125px;
+    height: 125px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: var(--border-radius-md);
+    border: 3px solid #74b9ff;
+    box-shadow: 0 8px 0 #b2bec3, 0 10px 20px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    z-index: 5;
+    transition: var(--transition-smooth);
+    user-select: none;
+    text-align: center;
+    padding: 6px;
+}
+
+.sb-target-box:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 12px 0 #b2bec3, 0 15px 25px rgba(0,0,0,0.2);
+}
+
+.sb-target-box i {
+    font-size: 2.6rem;
+}
+
+.sb-target-box span {
+    font-family: var(--font-kids);
+    font-weight: 700;
+    font-size: 0.82rem;
+    line-height: 1.1;
+    color: var(--dark);
+    text-transform: uppercase;
+}
+
+/* Badge Gradients for Ethical Levels */
+.badge-library {
+    background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+    box-shadow: 0 8px 0 #4834d4;
+}
+
+.badge-courtesy {
+    background: linear-gradient(135deg, #fab1a0 0%, #e17055 100%);
+    box-shadow: 0 8px 0 #d63031;
+}
+
+.badge-playground {
+    background: linear-gradient(135deg, #55efc4 0%, #00cec9 100%);
+    box-shadow: 0 8px 0 #00b894;
+}
+
 
 

@@ -119,6 +119,69 @@ const scenarios = {
             { type: "landfill", icon: "fa-bolt", label: "Throwing Stick (Danger)", x: 50, y: 48, color: "#b2bec3", weight: "medium", explanation: "Never throw sticks or wave them aggressively at street dogs, as they might bite out of fear. Put it in the Landfill!" }
         ],
         timeLimit: null
+    },
+    level7: {
+        title: "Level 7: Library of Honesty",
+        context: "Practice honesty and indoor respect: return lost belongings & books, discard noisy disturbances!",
+        dialog: "Welcome to the Library of Honesty! Integrity means doing the right thing even when nobody is watching. If you find a lost wallet or glasses, bring them to the Lost & Found desk. Return finished books to the shelf, and toss loud megaphones & messy gum into the Landfill!",
+        bg: "/assets/images/bg_mart.png",
+        bins: ["recycle", "landfill"],
+        targets: [
+            { id: "desk", label: "Lost & Found Desk", x: 25, y: 55, icon: "fa-hand-holding-heart", color: "#00b894" },
+            { id: "bookshelf", label: "Library Shelf", x: 65, y: 55, icon: "fa-book-bookmark", color: "#6c5ce7" }
+        ],
+        items: [
+            { type: "desk", icon: "fa-wallet", label: "Lost Wallet with Cash", x: 18, y: 20, color: "#00b894", weight: "medium" },
+            { type: "bookshelf", icon: "fa-book-open", label: "Finished Storybook", x: 40, y: 22, color: "#a29bfe", weight: "medium" },
+            { type: "desk", icon: "fa-glasses", label: "Left-Behind Glasses", x: 62, y: 20, color: "#fdcb6e", weight: "light" },
+            { type: "landfill", icon: "fa-bullhorn", label: "Loud Shouting Megaphone", x: 80, y: 25, color: "#ff7675", weight: "heavy", explanation: "Loud shouting disrupts everyone trying to read and learn. Respect quiet library spaces by putting noise in the Landfill!" },
+            { type: "recycle", icon: "fa-newspaper", label: "Scrapped Reading Paper", x: 30, y: 38, color: "#0984e3", weight: "light" },
+            { type: "landfill", icon: "fa-cookie-bite", label: "Messy Chewed Gum", x: 52, y: 36, color: "#ff7675", weight: "light", explanation: "Chewed gum ruins library tables and book pages! Always dispose of gum in the Landfill." }
+        ],
+        timeLimit: null,
+        successMsg: "Honesty Champion! You chose integrity by returning lost items and keeping the study environment peaceful!"
+    },
+    level8: {
+        title: "Level 8: Public Bus Courtesy",
+        context: "Respect elders & public transit: give priority seats, pay fare honestly, no loud music!",
+        dialog: "Welcome to Public Bus Courtesy! Good civic heroes respect elders and fellow travelers. Offer priority seats to the elderly Grandma, pay your bus fare honestly, queue patiently, and discard blaring open speakers and sticky spills into the Landfill!",
+        bg: "/assets/images/bg_bus.png",
+        bins: ["landfill"],
+        targets: [
+            { id: "elder", label: "Elderly Grandma Seat", x: 25, y: 55, icon: "fa-person-cane", color: "#e17055" },
+            { id: "driver", label: "Bus Driver / Fare Box", x: 65, y: 55, icon: "fa-ticket", color: "#0984e3" }
+        ],
+        items: [
+            { type: "elder", icon: "fa-chair", label: "Offer Priority Seat", x: 18, y: 20, color: "#e17055", weight: "light" },
+            { type: "driver", icon: "fa-id-card", label: "Valid Transit Pass", x: 42, y: 22, color: "#74b9ff", weight: "medium" },
+            { type: "elder", icon: "fa-bag-shopping", label: "Help with Groceries", x: 65, y: 20, color: "#fdcb6e", weight: "heavy" },
+            { type: "landfill", icon: "fa-volume-high", label: "Blaring Music (No Headphones)", x: 80, y: 25, color: "#ff7675", weight: "medium", explanation: "Playing music loudly without headphones disturbs tired passengers. Always be considerate on public transit!" },
+            { type: "driver", icon: "fa-people-line", label: "Polite Boarding Queue", x: 32, y: 38, color: "#00b894", weight: "light" },
+            { type: "landfill", icon: "fa-bottle-droplet", label: "Sticky Spilled Drink", x: 55, y: 36, color: "#ff7675", weight: "light", explanation: "Leaving spilled drinks on bus seats is disrespectful to the next passenger. Dispose of it in the Landfill!" }
+        ],
+        timeLimit: null,
+        successMsg: "Outstanding Courtesy! You showed wonderful respect for elders and helped make public transit pleasant for everyone!"
+    },
+    level9: {
+        title: "Level 9: Fair Play Playground",
+        context: "Nurture empathy and fair play: include lonely kids, share swings, throw away bullying words!",
+        dialog: "Welcome to Fair Play Playground! Real heroes stand up for others and include everyone. Invite lonely friends to play, take turns on the swings, resolve disagreements with apologies, and toss mean bullying words into the Landfill!",
+        bg: "/assets/images/bg_park.png",
+        bins: ["landfill", "recycle"],
+        targets: [
+            { id: "lonely_friend", label: "Lonely Friend on Bench", x: 25, y: 55, icon: "fa-child-reaching", color: "#fd79a8" },
+            { id: "peace_circle", label: "Friendship Circle", x: 65, y: 55, icon: "fa-handshake", color: "#00cec9" }
+        ],
+        items: [
+            { type: "lonely_friend", icon: "fa-futbol", label: "Invite to Play Ball", x: 18, y: 20, color: "#fd79a8", weight: "medium" },
+            { type: "peace_circle", icon: "fa-clock-rotate-left", label: "Share Swings (Take Turns)", x: 42, y: 22, color: "#00cec9", weight: "light" },
+            { type: "peace_circle", icon: "fa-heart-circle-check", label: "Sincere Apology & High-Five", x: 65, y: 20, color: "#e84393", weight: "light" },
+            { type: "landfill", icon: "fa-comment-slash", label: "Mean Bullying Names", x: 80, y: 25, color: "#d63031", weight: "heavy", explanation: "Mean words and bullying hurt people deeply. Never tolerate bullying—throw mean words in the trash and choose kindness!" },
+            { type: "lonely_friend", icon: "fa-shield-heart", label: "Stand Up for Teased Peer", x: 30, y: 38, color: "#ffeaa7", weight: "medium" },
+            { type: "recycle", icon: "fa-box", label: "Shared Toy Packaging", x: 54, y: 36, color: "#0984e3", weight: "light" }
+        ],
+        timeLimit: null,
+        successMsg: "Empathy Champion! You proved that true strength comes from kindness, inclusion, and sportsmanship!"
     }
 };
 
@@ -355,10 +418,10 @@ export default function Gameplay({
         stopDragLoop();
         activeDragItemRef.current = null;
 
-        // Get relative bounds of bin & animal boxes
+        // Get relative bounds of bin & interactive target boxes
         const fieldEl = playFieldRef.current;
         const bins = scenario.bins || [];
-        const animals = scenario.animals || [];
+        const interactiveTargets = [...(scenario.animals || []), ...(scenario.targets || [])];
         let matchedTarget = null;
         let matchedCorrect = false;
         let targetType = '';
@@ -384,10 +447,10 @@ export default function Gameplay({
             }
         });
 
-        animals.forEach(animal => {
-            const animalEl = fieldEl.querySelector(`#animal-${animal.id}`);
-            if (animalEl) {
-                const rect = animalEl.getBoundingClientRect();
+        interactiveTargets.forEach(target => {
+            const targetEl = fieldEl.querySelector(`#target-${target.id}`) || fieldEl.querySelector(`#animal-${target.id}`);
+            if (targetEl) {
+                const rect = targetEl.getBoundingClientRect();
                 const parentRect = fieldEl.getBoundingClientRect();
 
                 const targetLeft = ((rect.left - parentRect.left) / parentRect.width) * 100;
@@ -396,9 +459,9 @@ export default function Gameplay({
                 const targetBottom = targetTop + (rect.height / parentRect.height) * 100;
 
                 if (finalX >= targetLeft && finalX <= targetRight && finalY >= targetTop && finalY <= targetBottom) {
-                    matchedTarget = animal.id;
-                    targetType = 'animal';
-                    if (animal.id === dragItem.item.type) {
+                    matchedTarget = target.id;
+                    targetType = 'interactive';
+                    if (target.id === dragItem.item.type) {
                         matchedCorrect = true;
                     }
                 }
@@ -425,7 +488,7 @@ export default function Gameplay({
                             isOpen: true,
                             type: 'success',
                             title: "Great Job!",
-                            explanation: `Incredible care! You successfully helped our street animal friends and earned ${stars} stars: ${starText}!`,
+                            explanation: scenario.successMsg || `Incredible civic action! You solved the challenge with empathy and integrity, earning ${stars} stars: ${starText}!`,
                             points: "+10 Civic Points",
                             btnText: "Continue"
                         });
@@ -449,11 +512,11 @@ export default function Gameplay({
 
                 if (dragItem.item.explanation) {
                     setDialogText(dragItem.item.explanation);
-                } else if (targetType === 'animal') {
-                    setDialogText(`Wait! That ${dragItem.item.label} is not suitable for the ${matchedTarget}. Make sure to only give safe kibble/water, and discard trash in the Landfill!`);
+                } else if (targetType === 'interactive') {
+                    setDialogText(`Wait! That ${dragItem.item.label} does not belong there. Think about the ethical and kind choice!`);
                 } else {
                     const binNames = { recycle: 'Recycle', landfill: 'Landfill', compost: 'Compost', ewaste: 'E-Waste' };
-                    setDialogText(`Oops! That ${dragItem.item.label} belongs in the ${binNames[dragItem.item.type]} bin! Try dragging it there.`);
+                    setDialogText(`Oops! That ${dragItem.item.label} belongs in the ${binNames[dragItem.item.type] || 'correct'} bin! Try dragging it there.`);
                 }
             }
         }
@@ -562,21 +625,21 @@ export default function Gameplay({
                     ))}
                 </div>
 
-                {/* Animals Container on Playfield */}
-                {scenario.animals && scenario.animals.map(animal => (
+                {/* Interactive Targets & Characters on Playfield */}
+                {[...(scenario.animals || []), ...(scenario.targets || [])].map(target => (
                     <div 
-                        key={animal.id} 
-                        id={`animal-${animal.id}`} 
-                        className="sb-animal-box card-3d" 
+                        key={target.id} 
+                        id={`target-${target.id}`} 
+                        className="sb-target-box sb-animal-box card-3d" 
                         style={{
                             position: 'absolute',
-                            left: `${animal.x}%`,
-                            top: `${animal.y}%`,
-                            borderColor: animal.color
+                            left: `${target.x}%`,
+                            top: `${target.y}%`,
+                            borderColor: target.color
                         }}
                     >
-                        <span>{animal.label}</span>
-                        <i className={`fas ${animal.icon}`} style={{ color: animal.color }}></i>
+                        <span>{target.label}</span>
+                        <i className={`fas ${target.icon}`} style={{ color: target.color }}></i>
                     </div>
                 ))}
 

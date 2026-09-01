@@ -13,7 +13,10 @@ export default function TrophyRoom({
         level3: { name: "Compost Captain", badge: "badge-mart", icon: "fa-leaf" },
         level4: { name: "E-Waste Expert", badge: "badge-street", icon: "fa-bolt" },
         level5: { name: "Eco Hero Supreme", badge: "badge-beach", icon: "fa-trophy" },
-        level6: { name: "Kindness Champion", badge: "badge-shelter", icon: "fa-paw" }
+        level6: { name: "Kindness Champion", badge: "badge-shelter", icon: "fa-paw" },
+        level7: { name: "Honesty Guardian", badge: "badge-library", icon: "fa-scale-balanced" },
+        level8: { name: "Courtesy Champion", badge: "badge-courtesy", icon: "fa-person-cane" },
+        level9: { name: "Empathy Ambassador", badge: "badge-playground", icon: "fa-shield-heart" }
     };
 
     const avatars = {
@@ -23,12 +26,18 @@ export default function TrophyRoom({
     };
 
     const kindnessPercent = Math.round(
-        (completedLocations.level2 ? 33.3 : 0) + 
-        (completedLocations.level3 ? 33.3 : 0) + 
-        (completedLocations.level6 ? 33.4 : 0)
+        (completedLocations.level2 ? 25 : 0) + 
+        (completedLocations.level6 ? 25 : 0) + 
+        (completedLocations.level8 ? 25 : 0) + 
+        (completedLocations.level9 ? 25 : 0)
     );
-    const ecoPercent = (completedLocations.level1 ? 50 : 0) + (completedLocations.level5 ? 50 : 0);
-    const communityPercent = completedLocations.level4 ? 100 : 0;
+    const ecoPercent = Math.round(
+        (completedLocations.level1 ? 33.3 : 0) + 
+        (completedLocations.level3 ? 33.3 : 0) + 
+        (completedLocations.level5 ? 33.4 : 0)
+    );
+    const communityPercent = (completedLocations.level4 ? 50 : 0) + (completedLocations.level8 ? 50 : 0);
+    const ethicsPercent = (completedLocations.level7 ? 50 : 0) + (completedLocations.level9 ? 50 : 0);
 
     const allCompleted = Object.values(completedLocations).every(status => status === true);
 
@@ -139,6 +148,19 @@ export default function TrophyRoom({
                                     </div>
                                     <span id="txt-meter-community" className="skill-meter-percent">{communityPercent}%</span>
                                 </div>
+                                <div className="skill-meter-item">
+                                    <span className="skill-meter-label">
+                                        <i className="fas fa-scale-balanced" style={{ color: '#a29bfe' }}></i> Ethics & Integrity
+                                    </span>
+                                    <div className="skill-progress-bar-wrap">
+                                        <div 
+                                            id="meter-ethics" 
+                                            className="skill-progress-bar-fill" 
+                                            style={{ width: `${ethicsPercent}%` }}
+                                        ></div>
+                                    </div>
+                                    <span id="txt-meter-ethics" className="skill-meter-percent">{ethicsPercent}%</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -156,7 +178,7 @@ export default function TrophyRoom({
                                     <p className="text-certify">This certifies that</p>
                                     <h2 id="cert-name" className="cert-name">{playerName}</h2>
                                     <p className="text-reason">
-                                        has successfully completed all citizenship and manners courses in Manner Town, demonstrating outstanding kindness, community care, and safety skills.
+                                        has successfully completed all 9 citizenship, ethics, empathy, and social manners courses in Manner Town, demonstrating outstanding honesty, kindness, elder respect, and civic integrity.
                                     </p>
                                 </div>
                                 <div className="diploma-footer">

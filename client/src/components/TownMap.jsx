@@ -20,7 +20,10 @@ export default function TownMap({
         level3: { name: "Level 3: Manner Mart", badgeClass: "badge-mart" },
         level4: { name: "Level 4: Street Corner", badgeClass: "badge-street" },
         level5: { name: "Level 5: Windy Beach", badgeClass: "badge-beach" },
-        level6: { name: "Level 6: Stray Rescue", badgeClass: "badge-shelter" }
+        level6: { name: "Level 6: Stray Rescue", badgeClass: "badge-shelter" },
+        level7: { name: "Level 7: Library of Honesty", badgeClass: "badge-library" },
+        level8: { name: "Level 8: Public Bus Courtesy", badgeClass: "badge-courtesy" },
+        level9: { name: "Level 9: Fair Play Playground", badgeClass: "badge-playground" }
     };
 
     const avatars = {
@@ -36,6 +39,9 @@ export default function TownMap({
         if (locId === 'level4') return completedLocations.level3;
         if (locId === 'level5') return completedLocations.level4;
         if (locId === 'level6') return completedLocations.level5;
+        if (locId === 'level7') return completedLocations.level6;
+        if (locId === 'level8') return completedLocations.level7;
+        if (locId === 'level9') return completedLocations.level8;
         return false;
     };
 
@@ -45,6 +51,7 @@ export default function TownMap({
             case 2: return "Kind Helper";
             case 3: return "Civic Protector";
             case 4: return "Super Citizen";
+            case 5: return "Ethical Hero Champion";
             default: return "Civic Cadet";
         }
     };
@@ -60,9 +67,12 @@ export default function TownMap({
 
     let currentLvlXp = 0;
     let nextLvlThreshold = 100;
-    if (xp >= 300) {
-        currentLvlXp = 100;
-        nextLvlThreshold = 100;
+    if (xp >= 450) {
+        currentLvlXp = 150;
+        nextLvlThreshold = 150;
+    } else if (xp >= 300) {
+        currentLvlXp = xp - 300;
+        nextLvlThreshold = 150;
     } else if (xp >= 200) {
         currentLvlXp = xp - 200;
     } else if (xp >= 100) {
@@ -70,7 +80,7 @@ export default function TownMap({
     } else {
         currentLvlXp = xp;
     }
-    const xpPercent = xp >= 300 ? 100 : (currentLvlXp / nextLvlThreshold) * 100;
+    const xpPercent = xp >= 450 ? 100 : (currentLvlXp / nextLvlThreshold) * 100;
 
     const allCompleted = Object.values(completedLocations).every(status => status === true);
 
@@ -110,7 +120,7 @@ export default function TownMap({
                                 style={{ width: `${xpPercent}%` }}
                             ></div>
                         </div>
-                        <span id="hud-xp" className="hud-val-txt">{xp >= 300 ? "MAX" : currentLvlXp}</span>
+                        <span id="hud-xp" className="hud-val-txt">{xp >= 450 ? "MAX" : currentLvlXp}</span>
                     </div>
                     <div className="hud-indicator-item">
                         <span className="hud-lbl"><i className="fas fa-trophy yellow"></i> Score:</span>
