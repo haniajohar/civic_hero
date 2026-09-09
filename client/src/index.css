@@ -3299,5 +3299,477 @@ input:checked + .switch-slider:before {
     box-shadow: 0 8px 0 #00b894;
 }
 
+/* --- Gameplay HUD Left Actions --- */
+.hud-actions-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-hud-round {
+    background: #ffffff;
+    border: 3px solid #cbd5e1;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: #4b5563;
+    box-shadow: 0 4px 0 #94a3b8;
+    transition: var(--transition-fast);
+}
+
+.btn-hud-round:hover {
+    transform: scale(1.08) rotate(-20deg);
+    color: var(--primary);
+    box-shadow: 0 6px 0 #94a3b8;
+}
+
+.btn-hud-round:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #94a3b8;
+}
+
+/* --- Map Action Buttons --- */
+.btn-quest-3d {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+    color: #ffffff;
+    border: 3px solid #d63031;
+    border-radius: var(--border-radius-md);
+    font-family: var(--font-kids);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #b71540;
+    transition: var(--transition-fast);
+    position: relative;
+}
+
+.btn-quest-3d.pulse-glow {
+    animation: bounce-item 2.5s infinite ease-in-out;
+}
+
+.btn-quest-3d:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 #b71540;
+}
+
+.btn-quest-3d:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #b71540;
+}
+
+.streak-bubble {
+    background: #d63031;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    margin-left: 4px;
+}
+
+.btn-leaderboard-3d {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+    color: #ffffff;
+    border: 3px solid #4834d4;
+    border-radius: var(--border-radius-md);
+    font-family: var(--font-kids);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #3c2a99;
+    transition: var(--transition-fast);
+}
+
+.btn-leaderboard-3d:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 #3c2a99;
+}
+
+.btn-leaderboard-3d:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #3c2a99;
+}
+
+/* --- Leaderboard Modal --- */
+.leaderboard-modal-card {
+    background: #ffffff;
+    border-radius: var(--border-radius-lg);
+    padding: 28px;
+    max-width: 650px;
+    width: 92%;
+    max-height: 88vh;
+    overflow-y: auto;
+    position: relative;
+}
+
+.leaderboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px dashed #e2e8f0;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.leaderboard-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.trophy-main-icon {
+    font-size: 2.8rem;
+}
+
+.podium-container {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 1fr;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 20px;
+    padding-top: 10px;
+}
+
+.podium-card {
+    border-radius: var(--border-radius-md);
+    padding: 14px 10px;
+    text-align: center;
+    position: relative;
+}
+
+.gold-podium {
+    background: linear-gradient(180deg, #fff9db 0%, #ffe066 100%);
+    border: 3px solid #fcc419;
+    box-shadow: 0 6px 0 #e67700;
+    transform: translateY(-8px);
+}
+
+.silver-podium {
+    background: linear-gradient(180deg, #f8f9fa 0%, #dee2e6 100%);
+    border: 3px solid #adb5bd;
+    box-shadow: 0 5px 0 #495057;
+}
+
+.bronze-podium {
+    background: linear-gradient(180deg, #fff4e6 0%, #ffd8a8 100%);
+    border: 3px solid #f76707;
+    box-shadow: 0 5px 0 #d9480f;
+}
+
+.podium-crown {
+    font-size: 1.5rem;
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.podium-medal {
+    font-weight: 800;
+    font-size: 0.95rem;
+    font-family: var(--font-kids);
+}
+
+.podium-user {
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #212529;
+    margin: 4px 0 2px;
+}
+
+.podium-level {
+    font-size: 0.75rem;
+    color: #495057;
+}
+
+.podium-time {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #087f5b;
+    margin: 4px 0;
+}
+
+.podium-pts {
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: #1864ab;
+}
+
+.scores-table-wrap {
+    border-radius: var(--border-radius-sm);
+    overflow-x: auto;
+    border: 2px solid #e9ecef;
+}
+
+.scores-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.scores-table th {
+    background: #f1f3f5;
+    padding: 10px 12px;
+    font-family: var(--font-kids);
+    color: #495057;
+    text-align: left;
+}
+
+.scores-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f3f5;
+}
+
+.leaderboard-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 18px;
+}
+
+/* --- Daily Quest Modal --- */
+.quest-modal-card {
+    background: #ffffff;
+    border-radius: var(--border-radius-lg);
+    padding: 28px;
+    max-width: 600px;
+    width: 92%;
+    position: relative;
+}
+
+.quest-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px dashed #e2e8f0;
+    padding-bottom: 15px;
+    margin-bottom: 18px;
+}
+
+.quest-badge-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.quest-main-icon {
+    font-size: 2.5rem;
+    color: #e17055;
+}
+
+.quest-category-lbl {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #636e72;
+    letter-spacing: 0.05em;
+}
+
+.quest-streak-badge {
+    background: #fff0f6;
+    border: 2px solid #f783ac;
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-family: var(--font-kids);
+    font-weight: 700;
+    color: #c2255c;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+}
+
+.flame-gold {
+    color: #ff922b;
+}
+
+.quest-story-box {
+    background: #f8f9fa;
+    border-left: 6px solid #ff7675;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 18px;
+}
+
+.quest-dilemma-title {
+    font-size: 1.1rem;
+    margin-bottom: 6px;
+    color: #2d3436;
+}
+
+.quest-dilemma-text {
+    font-size: 0.95rem;
+    color: #4b5563;
+    line-height: 1.4;
+}
+
+.quest-options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.quest-option-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    font-family: var(--font-kids);
+    font-size: 0.95rem;
+    text-align: left;
+    box-shadow: 0 4px 0 #e2e8f0;
+    transition: var(--transition-fast);
+}
+
+.quest-option-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: #74b9ff;
+    box-shadow: 0 6px 0 #74b9ff;
+}
+
+.quest-option-btn.opt-correct {
+    background: #e6fcf5;
+    border-color: #20c997;
+    box-shadow: 0 4px 0 #0ca678;
+}
+
+.quest-option-btn.opt-wrong {
+    background: #fff5f5;
+    border-color: #ff8787;
+    box-shadow: 0 4px 0 #fa5252;
+}
+
+.opt-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: #e2e8f0;
+    border-radius: 50%;
+    font-weight: 800;
+    color: #4b5563;
+    flex-shrink: 0;
+}
+
+.opt-correct .opt-letter {
+    background: #20c997;
+    color: #fff;
+}
+
+.opt-wrong .opt-letter {
+    background: #ff8787;
+    color: #fff;
+}
+
+.quest-feedback-card {
+    border-radius: var(--border-radius-md);
+    padding: 14px;
+    margin-bottom: 14px;
+    animation: pop-in 0.3s ease;
+}
+
+.feedback-success {
+    background: #ebfbee;
+    border: 2px solid #40c057;
+    color: #2b8a3e;
+}
+
+.feedback-caution {
+    background: #fff9db;
+    border: 2px solid #fab005;
+    color: #e67700;
+}
+
+.feedback-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 4px;
+}
+
+.feedback-msg {
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.feedback-bonus-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #40c057;
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-top: 8px;
+}
+
+.quest-footer {
+    display: flex;
+    justify-content: center;
+}
+
+/* --- High Contrast Accessibility Mode --- */
+body.high-contrast {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+body.high-contrast .card-3d,
+body.high-contrast .leaderboard-modal-card,
+body.high-contrast .quest-modal-card,
+body.high-contrast .settings-container {
+    background: #111827 !important;
+    color: #ffffff !important;
+    border: 3px solid #fbbf24 !important;
+    box-shadow: 0 8px 0 #d97706 !important;
+}
+
+body.high-contrast .node-name,
+body.high-contrast .hud-name-txt,
+body.high-contrast .hud-title-txt,
+body.high-contrast .hud-val-bold,
+body.high-contrast .map-heading {
+    color: #ffffff !important;
+}
+
+body.high-contrast .quest-story-box {
+    background: #1f2937 !important;
+    color: #f9fafb !important;
+    border-left-color: #fbbf24 !important;
+}
+
+body.high-contrast .quest-dilemma-title,
+body.high-contrast .quest-dilemma-text {
+    color: #ffffff !important;
+}
+
+body.high-contrast .quest-option-btn {
+    background: #1f2937 !important;
+    color: #ffffff !important;
+    border-color: #6b7280 !important;
+}
+
+
 
 

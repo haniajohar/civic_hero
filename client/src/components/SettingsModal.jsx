@@ -12,6 +12,8 @@ export default function SettingsModal({
     onToggleTts,
     dyslexiaFont,
     onToggleDyslexia,
+    highContrast,
+    onToggleHighContrast,
     onResetProgress
 }) {
     if (!isOpen) return null;
@@ -90,6 +92,21 @@ export default function SettingsModal({
                             onChange={(e) => {
                                 playSound('click');
                                 onToggleDyslexia(e.target.checked);
+                            }}
+                        />
+                    </label>
+
+                    <label className="setting-row">
+                        <span className="setting-label">
+                            <i className="fas fa-circle-half-stroke"></i> High-Contrast Visual Mode
+                        </span>
+                        <input 
+                            type="checkbox" 
+                            id="chk-setting-contrast" 
+                            checked={highContrast} 
+                            onChange={(e) => {
+                                playSound('click');
+                                onToggleHighContrast(e.target.checked);
                             }}
                         />
                     </label>

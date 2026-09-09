@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { playSound } from '../services/sound';
+import { triggerConfetti } from '../services/confetti';
 
 const masterDatabase = [
     { type: "recycle", icon: "fa-prescription-bottle-alt", label: "Clean Bottle", color: "#0984e3", weight: "medium" },
@@ -274,6 +275,11 @@ export default function Gameplay({
         }
     };
 
+    const handleRestart = () => {
+        playSound('click');
+        setupScenario();
+    };
+
     useEffect(() => {
         setupScenario();
         return () => {
@@ -483,11 +489,15 @@ export default function Gameplay({
                         if (mistakes >= 2) stars = 1;
                         else if (mistakes === 1) stars = 2;
                         
+                        // Fire celebratory confetti!
+                        triggerConfetti(stars === 3 ? 120 : 75);
+                        playSound(stars === 3 ? 'fanfare_tada' : 'victory');
+
                         const starText = "⭐".repeat(stars);
                         setFeedbackModal({
                             isOpen: true,
                             type: 'success',
-                            title: "Great Job!",
+                            title: stars === 3 ? "Perfect Clean! 🌟" : "Great Job!",
                             explanation: scenario.successMsg || `Incredible civic action! You solved the challenge with empathy and integrity, earning ${stars} stars: ${starText}!`,
                             points: "+10 Civic Points",
                             btnText: "Continue"
@@ -586,9 +596,14 @@ export default function Gameplay({
             
             {/* Top HUD Panel */}
             <div className="scenario-hud">
-                <button id="btn-back-to-map" className="btn-back" onClick={onBackToMap}>
-                    <i className="fas fa-arrow-left"></i> Map
-                </button>
+                <div className="hud-actions-left">
+                    <button id="btn-back-to-map" className="btn-back" onClick={onBackToMap}>
+                        <i className="fas fa-arrow-left"></i> Map
+                    </button>
+                    <button id="btn-restart-level" className="btn-hud-round" onClick={handleRestart} title="Restart Level">
+                        <i className="fas fa-redo-alt"></i>
+                    </button>
+                </div>
                 <div className="hud-center">
                     <h3 id="scenario-title">{scenario.title}</h3>
                     {scenario.timeLimit && (

@@ -11,6 +11,10 @@ export default function TownMap({
     onSelectLevel,
     onOpenSettings,
     onGotoTrophyRoom,
+    onOpenLeaderboard,
+    onOpenDailyQuest,
+    questStreak = 0,
+    hasCompletedDailyQuest = false,
     titleLevel,
     justUnlockedLevel
 }) {
@@ -181,6 +185,26 @@ export default function TownMap({
 
             {/* Bottom Actions */}
             <div className="map-actions-dock">
+                <button 
+                    id="btn-goto-quest" 
+                    className={`btn-quest-3d ${hasCompletedDailyQuest ? 'completed' : 'pulse-glow'}`}
+                    onClick={onOpenDailyQuest}
+                    title="Daily Civic Quest"
+                >
+                    <i className="fas fa-compass"></i>
+                    <span>Daily Quest</span>
+                    {questStreak > 0 && <span className="streak-bubble">🔥 {questStreak}d</span>}
+                </button>
+
+                <button 
+                    id="btn-goto-leaderboard" 
+                    className="btn-leaderboard-3d"
+                    onClick={onOpenLeaderboard}
+                    title="Civic Hall of Fame"
+                >
+                    <i className="fas fa-trophy yellow"></i> <span>Hall of Fame</span>
+                </button>
+
                 <button 
                     id="btn-goto-trophy" 
                     className="btn-primary-3d badge-btn"

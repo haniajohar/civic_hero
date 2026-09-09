@@ -5,6 +5,8 @@ import TownMap from './components/TownMap';
 import Gameplay from './components/Gameplay';
 import TrophyRoom from './components/TrophyRoom';
 import SettingsModal from './components/SettingsModal';
+import LeaderboardModal from './components/LeaderboardModal';
+import DailyQuestModal from './components/DailyQuestModal';
 
 import { getOrCreateUser, updateUserProgress, recordScore } from './services/api';
 import { playSound, setSoundEnabled, getSoundEnabled } from './services/sound';
@@ -45,11 +47,18 @@ export default function App() {
     const [currentLocation, setCurrentLocation] = useState('');
     const [justUnlockedLevel, setJustUnlockedLevel] = useState(null);
 
+    // Daily Quest & Leaderboard states
+    const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
+    const [isDailyQuestOpen, setIsDailyQuestOpen] = useState(false);
+    const [questStreak, setQuestStreak] = useState(1);
+    const [hasCompletedDailyQuest, setHasCompletedDailyQuest] = useState(false);
+
     // Accessibility / BGM state
     const [musicEnabled, setMusicEnabled] = useState(false);
     const [soundEnabled, setSoundEnabledState] = useState(true);
     const [ttsAutoplay, setTtsAutoplay] = useState(false);
     const [dyslexiaFont, setDyslexiaFont] = useState(false);
+    const [highContrast, setHighContrast] = useState(false);
 
     // Settings overlay toggle
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -60,14 +69,23 @@ export default function App() {
     useEffect(() => {
         const localSave = localStorage.getItem('civic_hero_save_v1');
         if (localSave) {
+            try {
+                const parsed = JSON.parse(localSave);
+                if (parsed.questStreak) setQuestStreak(parsed.questStreak);
+                if (parsed.highContrast) setHighContrast(parsed.highContrast);
+            } catch (e) {}
             setHasSavedGame(true);
         }
     }, []);
 
-    // Sync dyslexia font mode with document body
+    // Sync dyslexia font mode & high-contrast mode with document body
     useEffect(() => {
         document.body.classList.toggle('dyslexia-mode', dyslexiaFont);
     }, [dyslexiaFont]);
+
+    useEffect(() => {
+        document.body.classList.toggle('high-contrast', highContrast);
+    }, [highContrast]);
 
     // BGM Audio loop simulation using web audio API oscillation
     useEffect(() => {
@@ -312,6 +330,22 @@ export default function App() {
         }
     };
 
+    const handleAwardQuestXp = (bonusXp) => {
+        const nextXp = xp + bonusXp;
+        let nextTitleLvl = 1;
+        if (nextXp >= 450) nextTitleLvl = 5;
+        else if (nextXp >= 300) nextTitleLvl = 4;
+        else if (nextXp >= 200) nextTitleLvl = 3;
+        else if (nextXp >= 100) nextTitleLvl = 2;
+
+        setXp(nextXp);
+        setTitleLevel(nextTitleLvl);
+        saveStateToLocal({ xp: nextXp, titleLevel: nextTitleLvl, questStreak: questStreak + 1 });
+        if (playerName) {
+            updateUserProgress(playerName, { xp: nextXp, titleLevel: nextTitleLvl }).catch(() => {});
+        }
+    };
+
     const toggleGlobalSoundBtn = () => {
         handleToggleSound(!soundEnabled);
     };
@@ -360,6 +394,10 @@ export default function App() {
                     }}
                     onOpenSettings={() => setIsSettingsOpen(true)}
                     onGotoTrophyRoom={() => setScreen('trophy')}
+                    onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
+                    onOpenDailyQuest={() => setIsDailyQuestOpen(true)}
+                    questStreak={questStreak}
+                    hasCompletedDailyQuest={hasCompletedDailyQuest}
                     titleLevel={titleLevel}
                     justUnlockedLevel={justUnlockedLevel}
                 />
@@ -386,6 +424,24 @@ export default function App() {
                 />
             )}
 
+            {/* Leaderboard Modal */}
+            <LeaderboardModal
+                isOpen={isLeaderboardOpen}
+                onClose={() => setIsLeaderboardOpen(false)}
+            />
+
+            {/* Daily Quest Modal */}
+            <DailyQuestModal
+                isOpen={isDailyQuestOpen}
+                onClose={() => setIsDailyQuestOpen(false)}
+                onAwardXp={handleAwardQuestXp}
+                questStreak={questStreak}
+                onIncrementStreak={() => setQuestStreak(prev => prev + 1)}
+                hasCompletedToday={hasCompletedDailyQuest}
+                setHasCompletedToday={setHasCompletedDailyQuest}
+                helper={helper}
+            />
+
             {/* Global Settings Modal Overlay */}
             <SettingsModal
                 isOpen={isSettingsOpen}
@@ -403,6 +459,11 @@ export default function App() {
                 onToggleDyslexia={(val) => {
                     setDyslexiaFont(val);
                     saveStateToLocal({ dyslexiaFont: val });
+                }}
+                highContrast={highContrast}
+                onToggleHighContrast={(val) => {
+                    setHighContrast(val);
+                    saveStateToLocal({ highContrast: val });
                 }}
                 onResetProgress={handleResetProgress}
             />

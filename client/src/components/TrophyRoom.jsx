@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { playSound } from '../services/sound';
+import { triggerConfetti } from '../services/confetti';
 
 export default function TrophyRoom({
     playerName,
@@ -41,9 +42,17 @@ export default function TrophyRoom({
 
     const allCompleted = Object.values(completedLocations).every(status => status === true);
 
+    useEffect(() => {
+        if (allCompleted) {
+            playSound('fanfare_tada');
+            triggerConfetti(120);
+        }
+    }, [allCompleted]);
+
     const handlePrint = () => {
         if (!allCompleted) return;
         playSound('victory');
+        triggerConfetti(80);
         window.print();
     };
 

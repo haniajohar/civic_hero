@@ -74,6 +74,63 @@ export const playSound = (type) => {
                 osc.start(ctx.currentTime + idx * 0.09);
                 osc.stop(ctx.currentTime + idx * 0.09 + 0.35);
             });
+        } else if (type === 'quest_complete') {
+            // Shimmer sparkle chime
+            const notes = [587.33, 739.99, 880.00, 1174.66, 1479.98]; // D5 major sparkle
+            notes.forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.06);
+                gain.gain.setValueAtTime(0, ctx.currentTime + idx * 0.06);
+                gain.gain.linearRampToValueAtTime(0.22, ctx.currentTime + idx * 0.06 + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + idx * 0.06 + 0.3);
+                osc.start(ctx.currentTime + idx * 0.06);
+                osc.stop(ctx.currentTime + idx * 0.06 + 0.35);
+            });
+        } else if (type === 'fanfare_tada') {
+            // Big brassy triumphant chord
+            const chord = [523.25, 659.25, 783.99, 1046.50];
+            chord.forEach((freq) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(0.25, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.8);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.8);
+            });
+        } else if (type === 'badge_pop') {
+            // Resonant bubble pop
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(300, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(900, ctx.currentTime + 0.08);
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.12);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.12);
+        } else if (type === 'streak_whoosh') {
+            // Energetic rising sweep
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(200, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.15);
+            gain.gain.setValueAtTime(0.2, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.2);
         }
     } catch (e) {
         console.error('Audio play error:', e);
